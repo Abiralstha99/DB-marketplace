@@ -23,6 +23,7 @@ include_once(__DIR__ . "/../../util/auth.php");
                 <a href="index.php">Home</a>
                 <a href="index.php?action=myListings">My Listings</a>
                 <a href="index.php?action=addListing">Sell an Item</a>
+                <a href="offers.php">My Offers</a> <!-- Nick Pinto: offers page -->
 
                 <!-- greeting and Log In / Log Out sit together, set apart from the page links -->
                 <div class="nav-account">
