@@ -167,6 +167,13 @@ include("views/partials/header.php");
 </nav>
 
 <?php
+// after an edit or delete, Abiral's code in index.php leaves a message in the session
+// and sends the user here, so print it once and unset it so it's gone on refresh
+if (isset($_SESSION['listing_management_success'])) {
+    print "<p>" . $_SESSION['listing_management_success'] . "</p>\n";
+    unset($_SESSION['listing_management_success']);
+}
+
 // same as the switch in dashboard.php, show the cards for the tab we're on
 switch ($view) {
     case "sell":
