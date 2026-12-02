@@ -62,6 +62,7 @@ templates, static files and database files live in the folders beside them.
 
 ```text
 DB-marketplace/
+├── deals.php                   # My Deals: Buy and Sell tabs for offers and your listings
 ├── index.php                   # Home page and listing pages (?action=...)
 ├── login.php                   # Log in form
 ├── logout.php                  # Log out
@@ -72,6 +73,7 @@ DB-marketplace/
 │   ├── auth.php                # Session, login, logout, requireLogin()
 │   ├── dashboard.php           # Home page listings, search and category filter
 │   ├── listings.php            # Create, edit and delete listings
+│   ├── offers.php              # Offer queries for My Deals
 │   └── storage.php             # Cloudinary photo upload and delete
 ├── views/
 │   ├── partials/               # header.php and footer.php, used by every page

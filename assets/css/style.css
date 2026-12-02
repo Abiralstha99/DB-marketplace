@@ -437,13 +437,17 @@ body {
     color: var(--muted-color);
 }
 
-.recent-listings-actions {
+/* .deal-actions = the edit and delete row on My Deals sell cards */
+.recent-listings-actions,
+.deal-actions {
     display: flex;
     align-items: center;
     gap: 16px;
 }
 
-.recent-listings-actions a {
+/* .deal-card = My Deals cards are links, this stops them turning blue and underlined */
+.recent-listings-actions a,
+.deal-card {
     color: inherit;
     text-decoration: none;
 }
@@ -549,6 +553,11 @@ body {
   padding-top: 16px;
   border-top: 1px solid var(--border-color);
   color: var(--muted-color);
+}
+
+/* My Deals: the link on a sell card holds the photo, so it has to be as wide as the card */
+.deal-card {
+  width: 100%;
 }
 
 .listings-empty {
