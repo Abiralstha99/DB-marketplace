@@ -9,13 +9,13 @@ include_once(__DIR__ . "/../../util/auth.php");
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Document</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.1/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-B/GM4XqrwHnWXNOWMbloTmrYXZg10cakYGmpfsR/bbzQ6JAJI4ihuyADKLnBgrCe" crossorigin="anonymous">
-    <link rel="stylesheet" href="/public/assets/css/style.css">
+    <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
     <header class="site-header border-bottom">
         <nav class="site-nav container-fluid">
             <div class="logo">
-                <img src="/public/assets/images/gettysburg-logo.png" alt="Gettysburg Logo">
+                <img src="assets/images/gettysburg-logo.png" alt="Gettysburg Logo">
                 <span>Campus Marketplace</span>
             </div>
 

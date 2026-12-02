@@ -1,4 +1,4 @@
--- CS360 Project 2: Campus Marketplace schema (source of truth: ../erd.dbml)
+-- CS360 Project 2: Campus Marketplace schema (source of truth: erd.dbml)
 
 -- People
 
