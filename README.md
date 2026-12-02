@@ -57,38 +57,56 @@ and other course-related goods.
 
 ## Project Structure
 
+Every page a browser opens is a PHP file in the project root. Shared code,
+templates, static files and database files live in the folders beside them.
+
 ```text
 DB-marketplace/
-├── database/
-│   ├── db_connect.example.php  # Copy to db_connect.php (not committed)
-│   ├── db_backup_proj2.sql
-│   ├── schema.sql
-│   └── seed.sql
-├── public/
-│   ├── assets/
-│   │   ├── css/style.css
-│   │   ├── images/
-│   │   └── js/main.js
-├── util/                # Shared PHP functions
+├── index.php                   # Home page and listing pages (?action=...)
+├── login.php                   # Log in form
+├── logout.php                  # Log out
+├── assets/                     # Static files, linked with relative paths
+│   ├── css/style.css
+│   └── images/gettysburg-logo.png
+├── util/                       # Shared PHP functions, one file per feature
+│   ├── auth.php                # Session, login, logout, requireLogin()
+│   ├── dashboard.php           # Home page listings, search and category filter
+│   ├── listings.php            # Create, edit and delete listings
+│   └── storage.php             # Cloudinary photo upload and delete
 ├── views/
-│   ├── partials/
-│   │   ├── header.php
-│   │   └── footer.php
-│   └── users/
-├── database/erd.dbml
-├── .gitignore
-├── index.php
-├── login.php
-├── logout.php
-├── package.json
-├── package-lock.json
+│   ├── partials/               # header.php and footer.php, used by every page
+│   └── users/                  # Page bodies that index.php loads for each action
+├── database/
+│   ├── migrations/             # Updates for databases made from older schemas
+│   ├── db_backup_proj2.sql     # phpMyAdmin export of the team database
+│   ├── db_connect.example.php  # Copy to db_connect.php (not committed)
+│   ├── erd.dbml                # ER diagram source (paste into dbdiagram.io)
+│   ├── schema.sql              # CREATE TABLE statements for the current schema
+│   └── seed.sql                # Sample data
+├── landing-page-src/
+│   └── LandingPage.png         # Landing page design
+├── composer.json               # PHP libraries (Cloudinary, phpdotenv)
+├── docker-compose.yml          # Local MySQL for development
+├── package.json                # npm packages (Bootstrap)
 └── README.md
 ```
 
-## Current Status
+### Where new code goes
 
-The project is currently being set up. The PHP entry point is
-[`index.php`](index.php).
+- **A new page:** either add an `action` to `index.php` with its page body in
+  `views/users/` (how the listing pages work), or add a `.php` file in the
+  project root that includes the header and footer itself (how `login.php`
+  works). Add a link to it in the nav bar in `views/partials/header.php`.
+- **Database queries:** a function in `util/`, in the file for that feature.
+  Start a new file for a new feature. Each function takes `$db`, the
+  connection made in `database/db_connect.php`.
+- **Styles and images:** `assets/css/style.css` and `assets/images/`. Link
+  them with relative paths such as `assets/css/style.css`, never starting
+  with `/`, so the site also works from a subfolder such as `~username/` on
+  the class server.
+- **Schema changes:** add a dated SQL file to `database/migrations/` (like
+  `20261126_cloudinary_listing_images.sql`), then update `database/schema.sql`
+  and `database/erd.dbml` to match.
 
 ## Local development
 
@@ -135,13 +153,36 @@ such as the one on the class server or the submitted folder, needs this setup
 too. The database server may not accept connections from a personal laptop. If
 the connection fails or times out, test on the class server.
 
+## Photo uploads (Cloudinary)
+
+`util/storage.php` uploads listing photos to Cloudinary. Posting a listing with
+a photo needs two things that are not committed:
+
+1. The PHP libraries listed in `composer.json`. Install
+   [Composer](https://getcomposer.org/), then run this from the project root to
+   create `vendor/`:
+
+   ```sh
+   composer install
+   ```
+
+2. A `.env` file in the project root with the team's Cloudinary login:
+
+   ```text
+   CLOUDINARY_URL=cloudinary://<api_key>:<api_secret>@<cloud_name>
+   ```
+
+`.env` holds a secret, so it is in `.gitignore`. Never commit it. Every other
+page, and posting a listing without a photo, works without this setup.
+
 ## Local database (Docker)
 
 The class server's database is often unreachable from a laptop, even on campus.
 For day-to-day work, run a local copy in Docker. It is MySQL 8.0 (the same
 version as the class server) and uses the same database name, `f26_anrt`.
-On first start with an empty volume, Docker imports `database/schema.sql`
-followed by `database/seed.sql`.
+On first start with an empty volume, Docker imports
+`database/db_backup_proj2.sql` and then applies
+`database/migrations/20261126_cloudinary_listing_images.sql`.
 
 1. Install and open [Docker Desktop](https://www.docker.com/products/docker-desktop/).
 2. Start the database from the project root:
@@ -167,13 +208,17 @@ followed by `database/seed.sql`.
 The local database only listens on this computer, so its login is not a secret
 and is not your class server login.
 
-To discard your local data and reinitialize from the committed schema and seed:
+To discard your local data and reinitialize from the committed backup and
+migration:
 
 ```sh
 docker compose down -v && docker compose up -d
 ```
 
 `docker compose down` without `-v` stops the database and keeps your data.
+
+Use port 3307 for only one thing at a time: either this container or an SSH
+tunnel to the class server.
 
 ### Changing the schema
 
@@ -188,12 +233,6 @@ placeholders and preserves existing listings.
 docker compose exec -T db sh -c 'MYSQL_PWD="$MYSQL_PASSWORD" mysql -u "$MYSQL_USER" "$MYSQL_DATABASE"' \
   < database/migrations/20261126_cloudinary_listing_images.sql
 ```
-
-Use port 3307 for only one thing at a time: either this container or an SSH
-tunnel to the class server.
-too. When connecting from your laptop, keep the SSH tunnel running while the
-application is using the database. If the connection fails, check that the
-tunnel is active and that `db_connect.php` uses `127.0.0.1` and port `3307`.
 
 ## Test accounts
 
