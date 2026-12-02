@@ -75,7 +75,7 @@ DB-marketplace/
 │   │   ├── header.php
 │   │   └── footer.php
 │   └── users/
-├── erd.dbml
+├── database/erd.dbml
 ├── .gitignore
 ├── index.php
 ├── login.php
@@ -177,7 +177,7 @@ docker compose down -v && docker compose up -d
 
 ### Changing the schema
 
-`database/schema.sql` and `erd.dbml` define the current schema. SQL migrations
+`database/schema.sql` and `database/erd.dbml` define the current schema. SQL migrations
 in `database/migrations/` update databases created from earlier versions.
 
 For an existing Docker volume with the legacy image table, start the database
