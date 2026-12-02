@@ -124,16 +124,6 @@ function getListingCategories($db) {
     return $sql->fetchAll();
 }
 
-// Get the seller's active and sold listings, newest first.
-function getSellerListings($db, $sellerId): array {
-    $sql = $db->prepare("SELECT listing_id, title, price, item_condition, created_at, status
-        FROM listings
-        WHERE seller_id = ? AND status IN ('active', 'sold')
-        ORDER BY created_at DESC, listing_id DESC");
-    $sql->execute([$sellerId]);
-    return $sql->fetchAll();
-}
-
 // Load an active or sold listing that belongs to the seller.
 function getOwnedListing($db, $listingId, $sellerId): array|false {
     $sql = $db->prepare("SELECT listing_id, category_id, title, description, price, item_condition, pickup_location
