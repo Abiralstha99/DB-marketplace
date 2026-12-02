@@ -1,17 +1,15 @@
 <?php
 // Author: Nick Pinto
-// database functions for offers (Offers & Transactions)
-// every function takes $db, the PDO connection made in database/db_connect.php
+// offer functions for the offers page
+// $db comes from database/db_connect.php
 
 
-// gets every offer where the logged in user is the buyer
-// this includes the seller's counter offers, because a counter keeps the same buyer_id
-// $uid is the logged in user's id, $_SESSION['uid']
-// returns an array of rows, newest offer first
+// get all the offers where i'm the buyer
+// counter offers from the seller show up here too since they keep the same buyer_id
+// $uid = $_SESSION['uid']
 function getOffersIMade($db, $uid) {
 
-    // listings tells us which item the offer is for
-    // users is joined on the listing's seller_id, so we can show the seller's name
+    // join listings to get the item, and users on seller_id to get the seller's name
     $query = "SELECT o.offer_id, o.amount, o.note, o.status, o.created_at, o.made_by_id,
                      l.title, l.price AS asking_price,
                      u.first_name, u.last_name
@@ -19,23 +17,22 @@ function getOffersIMade($db, $uid) {
               JOIN   listings l ON o.listing_id = l.listing_id
               JOIN   users u    ON l.seller_id  = u.user_id
               WHERE  o.buyer_id = ?
-              ORDER BY o.created_at DESC";
+              ORDER BY o.created_at DESC";     // newest first
 
+    // ? gets filled in with $uid
     $sql = $db->prepare($query);
     $sql->execute([$uid]);
 
-    return $sql->fetchAll();
+    return $sql->fetchAll();   // all the rows, empty array if none
 }
 
 
-// gets every offer made on a listing that the logged in user is selling
-// $uid is the logged in user's id, $_SESSION['uid']
-// returns an array of rows, newest offer first
+// get all the offers people made on stuff i'm selling
+// $uid = $_SESSION['uid']
 function getOffersOnMyListings($db, $uid) {
 
-    // same idea as getOffersIMade, but from the seller's side:
-    // users is joined on the offer's buyer_id, so we can show the buyer's name,
-    // and we keep only the listings whose seller is the logged in user
+    // same as above but users is joined on buyer_id this time (want the buyer's name)
+    // and we only keep listings where i'm the seller
     $query = "SELECT o.offer_id, o.amount, o.note, o.status, o.created_at, o.made_by_id,
                      l.title, l.price AS asking_price,
                      u.first_name, u.last_name
