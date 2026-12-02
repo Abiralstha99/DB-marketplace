@@ -1,18 +1,20 @@
-# Dependencies
-/vendor/
+# Dependencies (installed by composer install and npm install)
+vendor/
 /node_modules/
+
+# Secrets: each person keeps their own copy
+# Cloudinary login (CLOUDINARY_URL), read by util/storage.php
+.env
+# Database login (copy database/db_connect.example.php; matches any folder)
+db_connect.php
 
 # Local agent configuration
 .agents/*
 /skills-lock.json
 AGENTS.md
 
-# Environment variable
-.env 
-vendor/
-
 # Project-local documentation
 /docs/
 
-# Database login (copy database/db_connect.example.php; matches any folder)
-db_connect.php
+# macOS Finder metadata
+.DS_Store
