@@ -34,7 +34,7 @@ else {
 // shows the buy tab, one card for each listing i made an offer on
 function showBuyCards($db, $uid) {
 
-    // keep only the newest offer for each listing (functions are in util/offers.php)
+    // keep only the newest offer for each listing 
     $rows = keepLatestOfferPerListing(getOffersIMade($db, $uid));
 
     if (count($rows) == 0) {
@@ -56,7 +56,7 @@ function showBuyCards($db, $uid) {
 
         // image_url is NULL when the seller didn't upload a photo
         if ($row['image_url'] == NULL) {
-            $photo = "No photo";
+            $photo = "No photo attached";
         }
         else {
             $photo = "<img src='" . $row['image_url'] . "' alt=''>";
@@ -111,7 +111,7 @@ function showSellCards($db, $uid) {
         $status = $row['status'];
 
         if ($row['image_url'] == NULL) {
-            $photo = "No photo";
+            $photo = "No photo attached";
         }
         else {
             $photo = "<img src='" . $row['image_url'] . "' alt=''>";
@@ -130,6 +130,7 @@ function showSellCards($db, $uid) {
 <?php
         // edit and delete go to Abiral's code in index.php, same as his My Listings page
         // only active listings get them, no point changing something that already sold
+        // the buttons use Abiral's nav-button style, same look as the Log Out button
         if ($status == "active") {
 ?>
             <div class="listing-seller deal-actions">
