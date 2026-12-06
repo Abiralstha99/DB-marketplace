@@ -4,10 +4,14 @@
 
 include_once("database/db_connect.php");
 include_once("util/auth.php");
+include_once("util/admin.php");
 
 requireAdmin();
 
 include("views/partials/header.php");
-print "<main class='container py-4'><h1>Admin</h1></main>\n";
+print "<main class='container py-4'>\n";
+print "<h1>Admin</h1>\n";
+showStats($db);
+print "</main>\n";
 include("views/partials/footer.php");
 ?>
