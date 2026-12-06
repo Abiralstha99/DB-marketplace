@@ -91,8 +91,18 @@ function logoutUser() {
 // put this at the top of a page that needs a logged in user
 // sends the user to the login page if not logged in
 function requireLogin() {
-    if (!isset($_SESSION['uid'])) {
+    if(!isset($_SESSION['uid'])){
         header("Location: login.php");
+        exit();
+    }
+}
+
+// put this at the top of an admin page
+// sends non-admins back to the home page
+function requireAdmin(){
+    requireLogin();
+    if($_SESSION['role'] != 'admin'){
+        header("Location: index.php");
         exit();
     }
 }

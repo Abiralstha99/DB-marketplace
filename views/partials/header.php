@@ -28,6 +28,9 @@ include_once(__DIR__ . "/../../util/auth.php");
                 <div class="nav-account">
                 <?php
                     if (isset($_SESSION['uid'])) {
+                        if($_SESSION['role'] == 'admin'){
+                            print "<a href='admin.php'>Admin</a>\n";
+                        }
                         $name = htmlspecialchars($_SESSION['name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
                         print "<span class='nav-greeting'>Hi, <strong>$name</strong></span>\n";
                         print "<a class='nav-button nav-button-outline' href='logout.php'>Log Out</a>\n";
