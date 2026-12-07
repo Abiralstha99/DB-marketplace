@@ -65,7 +65,7 @@ function showReports($db){
         //Design
         print "<div class='admin-card'>\n";
         print "<table class='table admin-table'>\n";
-        print "<tr><th>ID</th><th>Date</th><th>Reason</th><th>Details</th><th>Reported user</th><th>Listing</th><th>Reported by</th><th>Status</th></tr>\n";
+        print "<tr><th>ID</th><th>Date</th><th>Reason</th><th>Details</th><th>Reported user</th><th>Listing</th><th>Reported by</th><th>Status</th><th>Action</th></tr>\n";
 
         foreach($rows as $row){
             $id = $row['report_id'];
@@ -86,10 +86,72 @@ function showReports($db){
             print "<tr><td>$id</td><td>$date</td>";
             print "<td><span class='reason-pill'>$reason</span></td>";
             print "<td>$details</td><td>$reported</td><td>$listing</td><td>$reporter</td>";
-            print "<td><span class='status-badge status-$status'>$status</span></td></tr>\n";
+            print "<td><span class='status-badge status-$status'>$status</span></td>";
+
+            //the action form for this report
+            print "<td>\n";
+            print "<form class='report-form' method='post' action='admin.php?op=report'>\n";
+            print "<input type='hidden' name='report_id' value='$id'>\n";
+            print "<input type='text' name='note' placeholder='Note for the record' required>\n";
+            print "<input type='submit' name='decision' value='Dismiss'>\n";
+            print "<input type='submit' name='decision' value='Escalate'>\n";
+            if(isset($row['reported_listing_id'])){
+                print "<input type='submit' name='decision' value='Remove listing'>\n";
+            }
+            print "</form>\n";
+            print "</td></tr>\n";
         }
         print "</table>\n";
         print "</div>\n";
     }
 }
+
+//runs when an admin clicks Dismiss, Escalate, or Remove listing on a report
+function handleReport($db){
+    $reportId = $_POST['report_id'];
+    $note = $_POST['note'];
+    $decision = $_POST['decision'];
+    $adminId = $_SESSION['uid'];
+    $newStatus = "";
+
+    if($decision == 'Dismiss'){
+        $newStatus = 'dismissed';
+    }
+    else if($decision == 'Escalate'){
+        $newStatus = 'escalated';
+    }
+    else if($decision == 'Remove listing'){
+        $newStatus = 'actioned';
+
+        //find the listing this report is about
+        $query = "SELECT reported_listing_id FROM reports WHERE report_id = ?";
+        $res = $db->prepare($query);
+        $res->execute([$reportId]);
+        $row = $res->fetch();
+        $listingId = $row['reported_listing_id'];
+
+        //hide the listing from the site
+        $query = "UPDATE listings SET status = 'removed', updated_at = NOW() WHERE listing_id = ?";
+        $res = $db->prepare($query);
+        $res->execute([$listingId]);
+
+        //log what the admin did
+        $query = "INSERT INTO moderation_actions(admin_id, target_listing_id, report_id, action_type, reason, created_at)
+                  VALUES (?,?,?, 'remove_listing', ?, NOW())";
+        $res = $db->prepare($query);
+        $res->execute([$adminId, $listingId, $reportId, $note]);
+    }
+
+    if($newStatus != ""){
+        //close the report with who handled it and why
+        $query = "UPDATE reports SET status = ?, reviewed_by = ?, resolution_note = ?, reviewed_at = NOW() WHERE report_id = ?";
+        $res = $db->prepare($query);
+        $res->execute([$newStatus, $adminId, $note, $reportId]);
+        print "<p class='admin-message'>Report updated.</p>\n";
+    }
+    else{
+        print "<p class='admin-message'>Unknown action.</p>\n";
+    }
+}
+
 ?>
