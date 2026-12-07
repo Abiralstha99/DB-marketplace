@@ -12,6 +12,7 @@ include("views/partials/header.php");
 print "<main class='container py-4'>\n";
 print "<h1>Admin</h1>\n";
 showStats($db);
+showReports($db);
 print "</main>\n";
 include("views/partials/footer.php");
 ?>

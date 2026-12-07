@@ -703,3 +703,62 @@ body {
   color: var(--muted-color);
   font-weight: 600;
 }
+
+/* Report queue */
+.admin-card {
+  overflow: hidden;
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  background: var(--background-color);
+}
+
+.admin-table {
+  margin: 0;
+}
+
+.admin-table th {
+  padding: 14px 16px;
+  background-color: var(--primary-color);
+  color: var(--background-color);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.admin-table td {
+  padding: 14px 16px;
+  vertical-align: middle;
+  color: var(--primary-color);
+}
+
+.admin-table tr:hover td {
+  background-color: var(--surface-color);
+}
+
+.reason-pill {
+  display: inline-block;
+  padding: 4px 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 20px;
+  background: var(--surface-color);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.status-badge {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.status-open {
+  background: var(--secondary-color);
+  color: var(--background-color);
+}
+
+.status-under_review {
+  background: var(--primary-color);
+  color: var(--background-color);
+}
