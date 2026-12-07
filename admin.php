@@ -8,13 +8,20 @@ include_once("util/admin.php");
 
 requireAdmin();
 
+// a report button was clicked: do it, then reload the page
+// so that refreshing the page does not run the action again
+if(isset($_GET['op']) && $_GET['op'] == 'report'){
+    handleReport($db);
+    header("Location: admin.php?msg=updated");
+    exit();
+}
+
 include("views/partials/header.php");
 print "<main class='container py-4'>\n";
 print "<h1>Admin</h1>\n";
 
-// a report button was clicked
-if(isset($_GET['op']) && $_GET['op'] == 'report'){
-    handleReport($db);
+if(isset($_GET['msg'])){
+    print "<p class='admin-message'>Report updated.</p>\n";
 }
 
 showStats($db);

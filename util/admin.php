@@ -94,7 +94,6 @@ function showReports($db){
             print "<input type='hidden' name='report_id' value='$id'>\n";
             print "<input type='text' name='note' placeholder='Note for the record' required>\n";
             print "<input type='submit' name='decision' value='Dismiss'>\n";
-            print "<input type='submit' name='decision' value='Escalate'>\n";
             if(isset($row['reported_listing_id'])){
                 print "<input type='submit' name='decision' value='Remove listing'>\n";
             }
@@ -106,7 +105,7 @@ function showReports($db){
     }
 }
 
-//runs when an admin clicks Dismiss, Escalate, or Remove listing on a report
+//runs when an admin clicks Dismiss, or Remove listing on a report
 function handleReport($db){
     $reportId = $_POST['report_id'];
     $note = $_POST['note'];
@@ -116,9 +115,6 @@ function handleReport($db){
 
     if($decision == 'Dismiss'){
         $newStatus = 'dismissed';
-    }
-    else if($decision == 'Escalate'){
-        $newStatus = 'escalated';
     }
     else if($decision == 'Remove listing'){
         $newStatus = 'actioned';
@@ -147,11 +143,6 @@ function handleReport($db){
         $query = "UPDATE reports SET status = ?, reviewed_by = ?, resolution_note = ?, reviewed_at = NOW() WHERE report_id = ?";
         $res = $db->prepare($query);
         $res->execute([$newStatus, $adminId, $note, $reportId]);
-        print "<p class='admin-message'>Report updated.</p>\n";
-    }
-    else{
-        print "<p class='admin-message'>Unknown action.</p>\n";
     }
 }
-
 ?>

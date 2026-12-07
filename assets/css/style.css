@@ -762,3 +762,63 @@ body {
   background: var(--primary-color);
   color: var(--background-color);
 }
+
+/* Report action form */
+.report-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 220px;
+}
+
+.report-form input[type='text'] {
+  width: 100%;
+  padding: 6px 10px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+}
+
+.report-form input[type='submit'] {
+  padding: 4px 12px;
+  border: 1px solid var(--primary-color);
+  border-radius: 8px;
+  background: var(--background-color);
+  color: var(--primary-color);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.report-form input[type='submit']:hover {
+  background: var(--primary-color);
+  color: var(--background-color);
+}
+
+.report-form input[value='Remove listing'] {
+  border-color: var(--secondary-color);
+  color: var(--secondary-color);
+}
+
+.report-form input[value='Remove listing']:hover {
+  background: var(--secondary-color);
+  color: var(--background-color);
+}
+
+.admin-message {
+  padding: 12px 16px;
+  border: 1px solid var(--primary-color);
+  border-radius: 10px;
+  background: var(--surface-color);
+  color: var(--primary-color);
+  font-weight: 600;
+}
+
+/* Admin link in the top bar, same look as the other nav links */
+.nav-account > a:not(.nav-button) {
+  color: var(--primary-color);
+  font-size: 17px;
+  text-decoration: none;
+}
+
+.nav-account > a:not(.nav-button):hover {
+  color: var(--secondary-color);
+}
