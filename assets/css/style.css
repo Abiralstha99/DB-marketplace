@@ -560,7 +560,13 @@ body {
   width: 100%;
 }
 
-/* My Deals: the "Waiting on you" table of offers to answer, lined up with the cards */
+/* My Deals: the line under the Buying / Selling tabs that says what the tab is */
+.deal-tab-help {
+  margin: 0 20px;
+  color: var(--muted-color);
+}
+
+/* My Deals: the "Needs your answer" table of offers to answer, lined up with the cards */
 .deal-waiting-title,
 .deal-waiting {
   margin: 24px 20px 16px;

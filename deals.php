@@ -1,8 +1,9 @@
 <?php
 // Author: Nick Pinto
-// my deals page, has a Buy / Sell toggle at the top
-// buy  = listings i made offers on
-// sell = listings i'm selling
+// my deals page, has a Buying / Selling toggle at the top
+// buying  = listings i made offers on (?view=buy)
+// selling = listings i'm selling (?view=sell)
+// offers that need my answer are listed above the cards, with Accept, Reject and Counter
 
 include_once("database/db_connect.php");
 include_once("util/auth.php");     // starts the session, has requireLogin()
@@ -25,11 +26,13 @@ if (isset($_GET['view'])) {
 if ($view == "sell") {
     $buyClass  = "";
     $sellClass = "is-active";
+    $tabHelp   = "Items you've put up for sale.";
 }
 else {
     $view      = "buy";
     $buyClass  = "is-active";
     $sellClass = "";
+    $tabHelp   = "Items you've made an offer on.";
 }
 
 // $op is the answer to an offer, same as $op in viewTitans.php
@@ -92,35 +95,41 @@ function showBuyCards($db, $uid) {
             $photo = "<img src='" . $row['image_url'] . "' alt=''>";
         }
 
-        // the newest offer could be mine or a counter from the seller
-        if ($row['made_by_id'] == $uid) {
-            $who = "Your offer";
-        }
-        else {
-            $who = "Seller's counter";
-        }
-
-        // what the card says, from the offer status and the listing status together
+        // one sentence for the card, from the newest offer and the listing status together
+        // the newest offer is either mine or a counter from the seller
         // deleted listings stay in the table with status 'deleted', so we can still check them
         $listingStatus = $row['listing_status'];
+        $mine = ($row['made_by_id'] == $uid);
 
         if ($status == "accepted") {
-            $statusText = "Offer accepted";
+            $statusText = "You bought this for $" . $amount;
         }
         else if ($listingStatus == "sold") {
-            $statusText = "Item already sold";
+            $statusText = "Sold to someone else";
         }
-        else if ($listingStatus == "deleted" || $listingStatus == "removed") {
-            $statusText = "Listing no longer available";
+        else if ($listingStatus == "deleted") {
+            $statusText = "The seller took this listing down";
         }
-        else if ($status == "rejected") {
-            $statusText = "Offer declined";
+        else if ($listingStatus == "removed") {
+            $statusText = "This listing was removed by an admin";
+        }
+        else if ($status == "pending" && $mine) {
+            $statusText = "You offered $" . $amount . ". Waiting for the seller";
         }
         else if ($status == "pending") {
-            $statusText = "Pending";
+            $statusText = "The seller countered with $" . $amount . ". Your turn, see above";
+        }
+        else if ($status == "rejected" && $mine) {
+            $statusText = "The seller declined your $" . $amount . " offer";
+        }
+        else if ($status == "rejected") {
+            $statusText = "You declined the seller's $" . $amount . " counter";
+        }
+        else if ($status == "withdrawn") {
+            $statusText = "You withdrew your $" . $amount . " offer";
         }
         else {
-            $statusText = $status;   // withdrawn or expired
+            $statusText = "Your $" . $amount . " offer expired";
         }
 ?>
         <div class="listing-card">
@@ -133,7 +142,7 @@ function showBuyCards($db, $uid) {
                     <span class="listing-price">$<?php print $price; ?></span>
                 </div>
             </a>
-            <p class="listing-meta"><?php print $who; ?>: $<?php print $amount; ?> (<?php print $statusText; ?>)</p>
+            <p class="listing-meta"><?php print $statusText; ?></p>
             <div class="listing-seller">Seller: <?php print $seller; ?></div>
         </div>
 <?php
@@ -143,10 +152,29 @@ function showBuyCards($db, $uid) {
 }
 
 
-// shows the sell tab, one card for each listing i'm selling
-function showSellCards($db, $uid) {
+// shows the selling tab, one card for each listing i'm selling
+// $waiting is the offers that need my answer, from getOffersWaitingOnMe, so it isn't queried twice
+function showSellCards($db, $uid, $waiting) {
 
     $rows = getMySellingListings($db, $uid);
+
+    // how many offers need my answer on each listing: listing_id => count
+    $waitingCount = [];
+    foreach ($waiting as $offer) {
+        $listingId = $offer['listing_id'];
+        if (isset($waitingCount[$listingId])) {
+            $waitingCount[$listingId] = $waitingCount[$listingId] + 1;
+        }
+        else {
+            $waitingCount[$listingId] = 1;
+        }
+    }
+
+    // my counters still waiting for the buyer: listing_id => amount
+    $myCounter = [];
+    foreach (getMyOpenCounters($db, $uid) as $counter) {
+        $myCounter[$counter['listing_id']] = $counter['amount'];
+    }
 
     if (count($rows) == 0) {
         print "<p class='listings-empty'>You aren't selling anything yet. <a href='index.php?action=addListing'>Post an item</a></p>\n";
@@ -169,6 +197,34 @@ function showSellCards($db, $uid) {
         else {
             $photo = "<img src='" . $row['image_url'] . "' alt=''>";
         }
+
+        // one sentence for the card: sold, needs my answer, waiting on the buyer, or no offers
+        if ($status == "sold") {
+            $buyer = htmlspecialchars($row['buyer_first'] . " " . $row['buyer_last']);
+
+            // a free item is given away, not sold
+            if ($row['final_price'] == 0) {
+                $statusText = "Given to $buyer for free";
+            }
+            else {
+                $statusText = "Sold to $buyer for $" . $row['final_price'];
+            }
+        }
+        else if (isset($waitingCount[$id]) && $waitingCount[$id] == 1) {
+            $statusText = "1 offer needs your answer, see above";
+        }
+        else if (isset($waitingCount[$id])) {
+            $statusText = $waitingCount[$id] . " offers need your answer, see above";
+        }
+        else if (isset($myCounter[$id])) {
+            $statusText = "Waiting for the buyer to answer your $" . $myCounter[$id] . " counter";
+        }
+        else if ($count == 0) {
+            $statusText = "No offers yet";
+        }
+        else {
+            $statusText = "No open offers";   // every offer was declined, withdrawn or expired
+        }
 ?>
         <div class="listing-card">
             <a class="deal-card" href="listing.php?id=<?php print $id; ?>">
@@ -179,7 +235,7 @@ function showSellCards($db, $uid) {
                     <span class="listing-price">$<?php print $price; ?></span>
                 </div>
             </a>
-            <p class="listing-meta">Offers: <?php print $count; ?> (<?php print $status; ?>)</p>
+            <p class="listing-meta"><?php print $statusText; ?></p>
 <?php
         // edit and delete go to Abiral's code in index.php, same as his My Listings page
         // only active listings get them, no point changing something that already sold
@@ -203,23 +259,21 @@ function showSellCards($db, $uid) {
 }
 
 
-// shows the offers waiting for my answer as a table, like showInbox in class
+// shows the offers that need my answer as a table, like showInbox in class
 // each row has Accept, Reject and Counter forms that post back to this page with an $op
-// $view picks the tab: offers on my listings (sell) or sellers' counters to me (buy)
-function showWaitingOffers($db, $uid, $view) {
-
-    $rows = getOffersWaitingOnMe($db, $uid, $view);
+// $rows is from getOffersWaitingOnMe: offers on my listings (sell) or sellers' counters to me (buy)
+function showWaitingOffers($rows, $view) {
 
     // nothing waiting, so no table
     if (count($rows) == 0) {
         return;
     }
 
-    printf("<h2 class='deal-waiting-title'>Waiting on you (%d)</h2>\n", count($rows));
+    printf("<h2 class='deal-waiting-title'>Needs your answer (%d)</h2>\n", count($rows));
 ?>
 
 <table class="table deal-waiting">
-<tr><th>Item</th><th>From</th><th>Asking</th><th>Offer</th><th>Note</th><th>Your answer</th></tr>
+<tr><th>Offer</th><th>Your answer</th></tr>
 
 <?php
     foreach ($rows as $row) {
@@ -228,14 +282,22 @@ function showWaitingOffers($db, $uid, $view) {
         $from    = htmlspecialchars($row['first_name'] . " " . $row['last_name']);
         $asking  = $row['asking_price'];
         $amount  = $row['amount'];
-        $note    = htmlspecialchars($row['note'] ?? "");   // NULL note shows as empty
+
+        // one sentence: a buyer's offer on my listing, or the seller's counter to my offer
+        if ($view == "sell") {
+            $sentence = "$from offered <strong>$" . $amount . "</strong> for your <em>$title</em> (asking $" . $asking . ").";
+        }
+        else {
+            $sentence = "The seller, $from, countered your offer on <em>$title</em> with <strong>$" . $amount . "</strong> (asking $" . $asking . ").";
+        }
+
+        // the note is optional, so only show it when there is one
+        if ($row['note'] != NULL) {
+            $sentence = $sentence . "<br>Note: " . htmlspecialchars($row['note']);
+        }
 ?>
 <tr>
-    <td><?php print $title; ?></td>
-    <td><?php print $from; ?></td>
-    <td>$<?php print $asking; ?></td>
-    <td>$<?php print $amount; ?></td>
-    <td><?php print $note; ?></td>
+    <td><?php print $sentence; ?></td>
     <td>
         <div class="deal-actions">
             <form method="post" action="deals.php?op=accept&view=<?php print $view; ?>">
@@ -274,10 +336,13 @@ include("views/partials/header.php");
 <!-- the toggle is just two links back to this page, styled like the category pills on the home page -->
 <nav class="marketplace-categories">
     <ul class="category-row">
-        <li><a class="category-pill <?php print $buyClass; ?>" href="deals.php?view=buy">Buy</a></li>
-        <li><a class="category-pill <?php print $sellClass; ?>" href="deals.php?view=sell">Sell</a></li>
+        <li><a class="category-pill <?php print $buyClass; ?>" href="deals.php?view=buy">Buying</a></li>
+        <li><a class="category-pill <?php print $sellClass; ?>" href="deals.php?view=sell">Selling</a></li>
     </ul>
 </nav>
+
+<!-- one line under the tabs that says what this tab is -->
+<p class="deal-tab-help"><?php print $tabHelp; ?></p>
 
 <?php
 // after an edit or delete, Abiral's code in index.php leaves a message in the session
@@ -293,13 +358,15 @@ if (isset($_SESSION['deal_message'])) {
     unset($_SESSION['deal_message']);
 }
 
-// offers waiting for my answer go above the cards
-showWaitingOffers($db, $uid, $view);
+// offers that need my answer go above the cards
+// loaded once here, the selling cards use the same rows for their counts
+$waiting = getOffersWaitingOnMe($db, $uid, $view);
+showWaitingOffers($waiting, $view);
 
 // same as the switch in dashboard.php, show the cards for the tab we're on
 switch ($view) {
     case "sell":
-        showSellCards($db, $uid);
+        showSellCards($db, $uid, $waiting);
         break;
     default:
         showBuyCards($db, $uid);

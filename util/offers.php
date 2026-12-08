@@ -21,7 +21,7 @@ function getOffersIMade($db, $uid) {
               JOIN   users u    ON l.seller_id  = u.user_id
               LEFT JOIN listing_images i ON l.listing_id = i.listing_id
               WHERE  o.buyer_id = ?
-              ORDER BY o.created_at DESC";     // newest first
+              ORDER BY l.status, o.created_at DESC";   // 'active' listings first, then newest offer first
 
     // ? gets filled in with $uid
     $sql = $db->prepare($query);
@@ -31,8 +31,8 @@ function getOffersIMade($db, $uid) {
 }
 
 
-// the buy tab only needs one card per listing, so this keeps the newest offer for each one
-// $offers is from getOffersIMade, which is already newest first,
+// the buying tab only needs one card per listing, so this keeps the newest offer for each one
+// $offers is from getOffersIMade, which is newest first within each listing,
 // so the first offer we see for a listing is the latest one
 function keepLatestOfferPerListing($offers) {
 
@@ -51,23 +51,29 @@ function keepLatestOfferPerListing($offers) {
 }
 
 
-// get the listings i'm selling, for the cards on the sell tab
+// get the listings i'm selling, for the cards on the selling tab
 // offer_count is how many offers (counters too) each listing has
+// for a sold listing, buyer_first, buyer_last and final_price say who bought it and for how much
 // $uid = $_SESSION['uid']
 function getMySellingListings($db, $uid) {
 
     // LEFT JOIN offers so a listing with no offers still shows up, with a count of 0
     // (COUNT(o.offer_id) skips the NULLs, COUNT(*) would say 1)
+    // LEFT JOIN transactions and users (the buyer) so unsold listings still show up, with NULLs
     // deleted and removed listings are left out
     $query = "SELECT l.listing_id, l.title, l.price, l.item_condition, l.status,
                      i.file_path AS image_url,
+                     b.first_name AS buyer_first, b.last_name AS buyer_last, t.final_price,
                      COUNT(o.offer_id) AS offer_count
               FROM   listings l
               LEFT JOIN listing_images i ON l.listing_id = i.listing_id
               LEFT JOIN offers o         ON l.listing_id = o.listing_id
+              LEFT JOIN transactions t   ON l.listing_id = t.listing_id
+              LEFT JOIN users b          ON t.buyer_id   = b.user_id
               WHERE  l.seller_id = ? AND l.status IN ('active', 'sold')
-              GROUP BY l.listing_id, l.title, l.price, l.item_condition, l.status, i.file_path
-              ORDER BY l.listing_id DESC";     // newest listing first
+              GROUP BY l.listing_id, l.title, l.price, l.item_condition, l.status, i.file_path,
+                       b.first_name, b.last_name, t.final_price
+              ORDER BY l.status, l.listing_id DESC";   // 'active' sorts before 'sold', then newest first
 
     $sql = $db->prepare($query);
     $sql->execute([$uid]);
@@ -109,11 +115,28 @@ function getOffersWaitingOnMe($db, $uid, $view) {
 }
 
 
+// get my counters that are still waiting for the buyer, on listings i'm selling
+// the selling tab uses this to say "waiting for the buyer to answer your $55 counter"
+function getMyOpenCounters($db, $uid) {
+
+    $query = "SELECT o.listing_id, o.amount
+              FROM   offers o
+              JOIN   listings l ON o.listing_id = l.listing_id
+              WHERE  o.status = 'pending' AND l.status = 'active'
+                     AND o.made_by_id = ? AND l.seller_id = ?";
+
+    $sql = $db->prepare($query);
+    $sql->execute([$uid, $uid]);
+
+    return $sql->fetchAll();
+}
+
+
 // get one offer, but only if it is pending, on an active listing, and waiting on me
 // returns FALSE otherwise, so someone can't answer an offer by typing a different offer_id
 function getOfferWaitingOnMe($db, $uid, $offerId) {
 
-    $query = "SELECT o.offer_id, o.listing_id, o.buyer_id, o.amount
+    $query = "SELECT o.offer_id, o.listing_id, o.buyer_id, o.amount, l.title
               FROM   offers o
               JOIN   listings l ON o.listing_id = l.listing_id
               WHERE  o.offer_id = ? AND o.status = 'pending' AND l.status = 'active'
@@ -166,10 +189,22 @@ function acceptOffer($db, $uid, $offerId) {
     $query = "UPDATE offers SET status = 'expired' WHERE listing_id = ? AND status = 'pending'";
     $sql = $db->prepare($query);
     $sql->execute([$listingId]);
+    $closed = $sql->rowCount();   // how many other offers were closed
 
     $db->commit();
 
-    return "Offer accepted. The item is now sold.";
+    // the message says what happened, including the offers that were closed
+    $title   = htmlspecialchars($offer['title']);
+    $message = "Deal done: $title sold for $" . $offer['amount'] . ".";
+
+    if ($closed == 1) {
+        $message = $message . " The 1 other offer on it was closed.";
+    }
+    else if ($closed > 1) {
+        $message = $message . " The $closed other offers on it were closed.";
+    }
+
+    return $message;
 }
 
 
@@ -187,7 +222,9 @@ function rejectOffer($db, $uid, $offerId) {
     $sql = $db->prepare($query);
     $sql->execute([$offerId]);
 
-    return "Offer rejected.";
+    $title = htmlspecialchars($offer['title']);
+    // the title goes first, so a title ending in a period doesn't print ".."
+    return "$title: you declined the $" . $offer['amount'] . " offer.";
 }
 
 
@@ -231,6 +268,8 @@ function counterOffer($db, $uid, $offerId, $amount, $note) {
 
     $db->commit();
 
-    return "Counter offer sent.";
+    $title = htmlspecialchars($offer['title']);
+    // number_format shows 33 as 33.00, the same way the database stores money
+    return "$title: you countered with $" . number_format($amount, 2) . ".";
 }
 ?>
