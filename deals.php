@@ -21,13 +21,43 @@ if (isset($_GET['view'])) {
 }
 
 // the tab we're on gets is-active, that's the class that makes a pill dark on the home page
+// anything other than sell counts as buy
 if ($view == "sell") {
     $buyClass  = "";
     $sellClass = "is-active";
 }
 else {
+    $view      = "buy";
     $buyClass  = "is-active";
     $sellClass = "";
+}
+
+// $op is the answer to an offer, same as $op in viewTitans.php
+// the forms post to deals.php?op=accept (or reject, counter) with the offer_id hidden in the form
+$op = "view";
+if (isset($_GET['op']) && isset($_POST['offer_id'])) {
+    $op = $_GET['op'];
+}
+
+switch ($op) {
+    case "accept":
+        $_SESSION['deal_message'] = acceptOffer($db, $uid, $_POST['offer_id']);
+        break;
+    case "reject":
+        $_SESSION['deal_message'] = rejectOffer($db, $uid, $_POST['offer_id']);
+        break;
+    case "counter":
+        $_SESSION['deal_message'] = counterOffer($db, $uid, $_POST['offer_id'], $_POST['amount'], $_POST['note']);
+        break;
+    default:
+        break;
+}
+
+// after an answer, reload the tab with a GET so refreshing the page doesn't send the form again
+// the message is saved in the session and printed once below
+if ($op != "view") {
+    header("Location: deals.php?view=$view");
+    exit();
 }
 
 
@@ -173,6 +203,66 @@ function showSellCards($db, $uid) {
 }
 
 
+// shows the offers waiting for my answer as a table, like showInbox in class
+// each row has Accept, Reject and Counter forms that post back to this page with an $op
+// $view picks the tab: offers on my listings (sell) or sellers' counters to me (buy)
+function showWaitingOffers($db, $uid, $view) {
+
+    $rows = getOffersWaitingOnMe($db, $uid, $view);
+
+    // nothing waiting, so no table
+    if (count($rows) == 0) {
+        return;
+    }
+
+    printf("<h2 class='deal-waiting-title'>Waiting on you (%d)</h2>\n", count($rows));
+?>
+
+<table class="table deal-waiting">
+<tr><th>Item</th><th>From</th><th>Asking</th><th>Offer</th><th>Note</th><th>Your answer</th></tr>
+
+<?php
+    foreach ($rows as $row) {
+        $offerId = $row['offer_id'];
+        $title   = htmlspecialchars($row['title']);
+        $from    = htmlspecialchars($row['first_name'] . " " . $row['last_name']);
+        $asking  = $row['asking_price'];
+        $amount  = $row['amount'];
+        $note    = htmlspecialchars($row['note'] ?? "");   // NULL note shows as empty
+?>
+<tr>
+    <td><?php print $title; ?></td>
+    <td><?php print $from; ?></td>
+    <td>$<?php print $asking; ?></td>
+    <td>$<?php print $amount; ?></td>
+    <td><?php print $note; ?></td>
+    <td>
+        <div class="deal-actions">
+            <form method="post" action="deals.php?op=accept&view=<?php print $view; ?>">
+                <input type="hidden" name="offer_id" value="<?php print $offerId; ?>">
+                <input class="nav-button" type="submit" value="Accept">
+            </form>
+            <form method="post" action="deals.php?op=reject&view=<?php print $view; ?>">
+                <input type="hidden" name="offer_id" value="<?php print $offerId; ?>">
+                <input class="nav-button nav-button-outline" type="submit" value="Reject">
+            </form>
+        </div>
+        <!-- counter: a new amount and an optional note -->
+        <form class="deal-actions deal-counter" method="post" action="deals.php?op=counter&view=<?php print $view; ?>">
+            <input type="hidden" name="offer_id" value="<?php print $offerId; ?>">
+            <input class="form-control" type="number" name="amount" min="0.01" step="0.01" placeholder="Amount" required>
+            <input class="form-control" type="text" name="note" maxlength="500" placeholder="Note (optional)">
+            <input class="nav-button nav-button-outline" type="submit" value="Counter">
+        </form>
+    </td>
+</tr>
+<?php
+    }
+
+    print "</table>\n";
+}
+
+
 // page starts here, header.php has the nav bar
 include("views/partials/header.php");
 ?>
@@ -196,6 +286,15 @@ if (isset($_SESSION['listing_management_success'])) {
     print "<p>" . $_SESSION['listing_management_success'] . "</p>\n";
     unset($_SESSION['listing_management_success']);
 }
+
+// same idea for the message from accepting, rejecting or countering an offer
+if (isset($_SESSION['deal_message'])) {
+    print "<p>" . $_SESSION['deal_message'] . "</p>\n";
+    unset($_SESSION['deal_message']);
+}
+
+// offers waiting for my answer go above the cards
+showWaitingOffers($db, $uid, $view);
 
 // same as the switch in dashboard.php, show the cards for the tab we're on
 switch ($view) {

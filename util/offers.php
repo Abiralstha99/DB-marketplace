@@ -74,4 +74,163 @@ function getMySellingListings($db, $uid) {
 
     return $sql->fetchAll();
 }
+
+
+// get the pending offers that are waiting for me to answer
+// an offer waits on whoever did NOT make it:
+//   the seller answers the buyer's offers, the buyer answers the seller's counters
+// $view = "sell" gives offers on my listings, "buy" gives counters on things i offered on
+function getOffersWaitingOnMe($db, $uid, $view) {
+
+    // sell tab: i'm the seller of the listing, buy tab: i'm the buyer in the deal
+    if ($view == "sell") {
+        $myRole = "l.seller_id = ?";
+    }
+    else {
+        $myRole = "o.buyer_id = ?";
+    }
+
+    // users is joined on made_by_id to get the name of the person who made the offer
+    // only active listings, you can't answer an offer on something that sold or was deleted
+    $query = "SELECT o.offer_id, o.amount, o.note, o.created_at,
+                     l.listing_id, l.title, l.price AS asking_price,
+                     u.first_name, u.last_name
+              FROM   offers o
+              JOIN   listings l ON o.listing_id = l.listing_id
+              JOIN   users u    ON o.made_by_id = u.user_id
+              WHERE  o.status = 'pending' AND l.status = 'active'
+                     AND o.made_by_id <> ? AND $myRole
+              ORDER BY o.created_at";     // oldest first, it has waited the longest
+
+    $sql = $db->prepare($query);
+    $sql->execute([$uid, $uid]);
+
+    return $sql->fetchAll();
+}
+
+
+// get one offer, but only if it is pending, on an active listing, and waiting on me
+// returns FALSE otherwise, so someone can't answer an offer by typing a different offer_id
+function getOfferWaitingOnMe($db, $uid, $offerId) {
+
+    $query = "SELECT o.offer_id, o.listing_id, o.buyer_id, o.amount
+              FROM   offers o
+              JOIN   listings l ON o.listing_id = l.listing_id
+              WHERE  o.offer_id = ? AND o.status = 'pending' AND l.status = 'active'
+                     AND o.made_by_id <> ? AND (l.seller_id = ? OR o.buyer_id = ?)";
+
+    $sql = $db->prepare($query);
+    $sql->execute([$offerId, $uid, $uid, $uid]);
+
+    return $sql->fetch();   // FALSE if no row matched
+}
+
+
+// accept an offer: the item is sold at the offer amount
+// 1. the offer becomes accepted
+// 2. a transaction row records the sale
+// 3. the listing becomes sold
+// 4. any other pending offers on the listing expire
+// returns a message for the page
+function acceptOffer($db, $uid, $offerId) {
+
+    $offer = getOfferWaitingOnMe($db, $uid, $offerId);
+
+    if ($offer == FALSE) {
+        return "That offer can't be accepted anymore.";
+    }
+
+    $listingId = $offer['listing_id'];
+
+    // the four changes happen together or not at all
+    // if a query fails, PDO throws an error and the database undoes the unfinished changes
+    $db->beginTransaction();
+
+    // 1. accept the offer
+    $query = "UPDATE offers SET status = 'accepted', responded_at = NOW() WHERE offer_id = ?";
+    $sql = $db->prepare($query);
+    $sql->execute([$offerId]);
+
+    // 2. record the sale
+    $query = "INSERT INTO transactions(listing_id, buyer_id, offer_id, final_price, completed_at)
+                                 VALUES(?,          ?,        ?,        ?,           NOW())";
+    $sql = $db->prepare($query);
+    $sql->execute([$listingId, $offer['buyer_id'], $offerId, $offer['amount']]);
+
+    // 3. mark the listing sold
+    $query = "UPDATE listings SET status = 'sold', sold_at = NOW(), updated_at = NOW() WHERE listing_id = ?";
+    $sql = $db->prepare($query);
+    $sql->execute([$listingId]);
+
+    // 4. the other offers on this listing can't be accepted now
+    $query = "UPDATE offers SET status = 'expired' WHERE listing_id = ? AND status = 'pending'";
+    $sql = $db->prepare($query);
+    $sql->execute([$listingId]);
+
+    $db->commit();
+
+    return "Offer accepted. The item is now sold.";
+}
+
+
+// reject an offer, the listing stays active
+// returns a message for the page
+function rejectOffer($db, $uid, $offerId) {
+
+    $offer = getOfferWaitingOnMe($db, $uid, $offerId);
+
+    if ($offer == FALSE) {
+        return "That offer can't be rejected anymore.";
+    }
+
+    $query = "UPDATE offers SET status = 'rejected', responded_at = NOW() WHERE offer_id = ?";
+    $sql = $db->prepare($query);
+    $sql->execute([$offerId]);
+
+    return "Offer rejected.";
+}
+
+
+// counter an offer with a new amount
+// 1. the old offer becomes countered
+// 2. a new pending offer from me points back to it with parent_offer_id
+// $amount and $note come from the counter form ($_POST)
+// returns a message for the page
+function counterOffer($db, $uid, $offerId, $amount, $note) {
+
+    $offer = getOfferWaitingOnMe($db, $uid, $offerId);
+
+    if ($offer == FALSE) {
+        return "That offer can't be countered anymore.";
+    }
+
+    // the amount has to be a number above 0 (the table has no CHECK, so PHP checks it)
+    if (!is_numeric($amount) || $amount <= 0) {
+        return "Enter a counter amount above $0.";
+    }
+
+    // an empty note is saved as NULL
+    $note = trim($note);
+    if ($note == "") {
+        $note = NULL;
+    }
+
+    // both changes happen together or not at all, same as acceptOffer
+    $db->beginTransaction();
+
+    // 1. close the old offer
+    $query = "UPDATE offers SET status = 'countered', responded_at = NOW() WHERE offer_id = ?";
+    $sql = $db->prepare($query);
+    $sql->execute([$offerId]);
+
+    // 2. add my counter, it keeps the same listing and buyer as the old offer
+    $query = "INSERT INTO offers(listing_id, buyer_id, made_by_id, parent_offer_id, amount, note, status,    created_at)
+                          VALUES(?,          ?,        ?,          ?,               ?,      ?,    'pending', NOW())";
+    $sql = $db->prepare($query);
+    $sql->execute([$offer['listing_id'], $offer['buyer_id'], $uid, $offerId, $amount, $note]);
+
+    $db->commit();
+
+    return "Counter offer sent.";
+}
 ?>

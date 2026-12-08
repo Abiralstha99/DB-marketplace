@@ -560,6 +560,29 @@ body {
   width: 100%;
 }
 
+/* My Deals: the "Waiting on you" table of offers to answer, lined up with the cards */
+.deal-waiting-title,
+.deal-waiting {
+  margin: 24px 20px 16px;
+}
+
+.deal-waiting {
+  width: calc(100% - 40px);
+}
+
+.deal-waiting td {
+  vertical-align: top;
+}
+
+/* the counter form sits under Accept and Reject; the amount box stays narrow */
+.deal-counter {
+  margin-top: 8px;
+}
+
+.deal-counter input[name="amount"] {
+  width: 110px;
+}
+
 .listings-empty {
   padding: 0 20px;
   color: var(--muted-color);
