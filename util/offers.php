@@ -88,11 +88,11 @@ function getMySellingListings($db, $uid) {
 // $view = "sell" gives offers on my listings, "buy" gives counters on things i offered on
 function getOffersWaitingOnMe($db, $uid, $view) {
 
-    // sell tab: i'm the seller of the listing, buy tab: i'm the buyer in the deal
+    // sell tab: i'm the seller of the listing
     if ($view == "sell") {
         $myRole = "l.seller_id = ?";
     }
-    else {
+    else { // buy tab: i'm the buyer in the deal
         $myRole = "o.buyer_id = ?";
     }
 
