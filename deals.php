@@ -312,7 +312,7 @@ function showWaitingOffers($rows, $view) {
         <!-- counter: a new amount and an optional note -->
         <form class="deal-actions deal-counter" method="post" action="deals.php?op=counter&view=<?php print $view; ?>">
             <input type="hidden" name="offer_id" value="<?php print $offerId; ?>">
-            <input class="form-control" type="number" name="amount" min="0.01" step="0.01" placeholder="Amount" required>
+            <input class="form-control" type="number" name="amount" min="0.01" max="<?php print $asking; ?>" step="0.01" placeholder="Amount" required>
             <input class="form-control" type="text" name="note" maxlength="500" placeholder="Note (optional)">
             <input class="nav-button nav-button-outline" type="submit" value="Counter">
         </form>

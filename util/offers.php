@@ -136,7 +136,7 @@ function getMyOpenCounters($db, $uid) {
 // returns FALSE otherwise, so someone can't answer an offer by typing a different offer_id
 function getOfferWaitingOnMe($db, $uid, $offerId) {
 
-    $query = "SELECT o.offer_id, o.listing_id, o.buyer_id, o.amount, l.title
+    $query = "SELECT o.offer_id, o.listing_id, o.buyer_id, o.amount, l.title, l.price AS asking_price
               FROM   offers o
               JOIN   listings l ON o.listing_id = l.listing_id
               WHERE  o.offer_id = ? AND o.status = 'pending' AND l.status = 'active'
@@ -244,6 +244,11 @@ function counterOffer($db, $uid, $offerId, $amount, $note) {
     // the amount has to be a number above 0 (the table has no CHECK, so PHP checks it)
     if (!is_numeric($amount) || $amount <= 0) {
         return "Enter a counter amount above $0.";
+    }
+
+    // a counter can't be more than the asking price, or the buyer would pay more than the listing says
+    if ($amount > $offer['asking_price']) {
+        return "A counter can't be more than the asking price of $" . $offer['asking_price'] . ".";
     }
 
     // an empty note is saved as NULL
