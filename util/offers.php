@@ -6,13 +6,14 @@
 
 // get all the offers where i'm the buyer
 // counter offers from the seller show up here too since they keep the same buyer_id
+// listing_status is there so the page can tell if the item sold or was deleted after the offer
 // $uid = $_SESSION['uid']
 function getOffersIMade($db, $uid) {
 
     // join listings to get the item, and users on seller_id to get the seller's name
     // LEFT JOIN on listing_images so listings with no photo still show up (image_url is NULL)
     $query = "SELECT o.offer_id, o.amount, o.note, o.status, o.created_at, o.made_by_id,
-                     l.listing_id, l.title, l.price AS asking_price, l.item_condition,
+                     l.listing_id, l.title, l.price AS asking_price, l.item_condition, l.status AS listing_status,
                      u.first_name, u.last_name,
                      i.file_path AS image_url
               FROM   offers o

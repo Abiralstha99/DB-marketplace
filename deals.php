@@ -69,6 +69,29 @@ function showBuyCards($db, $uid) {
         else {
             $who = "Seller's counter";
         }
+
+        // what the card says, from the offer status and the listing status together
+        // deleted listings stay in the table with status 'deleted', so we can still check them
+        $listingStatus = $row['listing_status'];
+
+        if ($status == "accepted") {
+            $statusText = "Offer accepted";
+        }
+        else if ($listingStatus == "sold") {
+            $statusText = "Item already sold";
+        }
+        else if ($listingStatus == "deleted" || $listingStatus == "removed") {
+            $statusText = "Listing no longer available";
+        }
+        else if ($status == "rejected") {
+            $statusText = "Offer declined";
+        }
+        else if ($status == "pending") {
+            $statusText = "Pending";
+        }
+        else {
+            $statusText = $status;   // withdrawn or expired
+        }
 ?>
         <div class="listing-card">
             <!-- the top of the card links to the listing page Abiral is making -->
@@ -80,7 +103,7 @@ function showBuyCards($db, $uid) {
                     <span class="listing-price">$<?php print $price; ?></span>
                 </div>
             </a>
-            <p class="listing-meta"><?php print $who; ?>: $<?php print $amount; ?> (<?php print $status; ?>)</p>
+            <p class="listing-meta"><?php print $who; ?>: $<?php print $amount; ?> (<?php print $statusText; ?>)</p>
             <div class="listing-seller">Seller: <?php print $seller; ?></div>
         </div>
 <?php
