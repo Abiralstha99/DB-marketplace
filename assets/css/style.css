@@ -448,9 +448,9 @@ body {
     gap: 16px;
 }
 
-/* .deal-card = My Deals cards are links, this stops them turning blue and underlined */
+/* .listing-card-heading a = the title link on My Deals cards, so it doesn't turn blue and underlined */
 .recent-listings-actions a,
-.deal-card {
+.listing-card-heading a {
     color: inherit;
     text-decoration: none;
 }
@@ -558,9 +558,17 @@ body {
   color: var(--muted-color);
 }
 
-/* My Deals: the link on a sell card holds the photo, so it has to be as wide as the card */
-.deal-card {
-  width: 100%;
+/* My Deals: the card title is one h3 with the price on the right */
+h3.listing-card-heading {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+/* My Deals: the line with the condition and the badge */
+.deal-tags {
+  margin: 0;
 }
 
 /* My Deals: the badge next to the condition on each card */
@@ -609,13 +617,24 @@ body {
   width: calc(100% - 40px);
 }
 
+/* sentences read left to right, the buttons line up at the top */
 .deal-waiting td {
   vertical-align: top;
+  text-align: left;
 }
 
-/* the counter form sits under Accept and Reject; the amount box stays narrow */
-.deal-counter {
-  margin-top: 8px;
+/* Accept and Reject sit side by side */
+.deal-waiting form {
+  display: inline-block;
+  margin-right: 12px;
+}
+
+/* the counter form gets its own line under Accept and Reject */
+.deal-waiting .deal-counter {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 8px 0 0;
 }
 
 /* keep the amount box wide enough for its "Amount" placeholder */

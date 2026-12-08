@@ -76,24 +76,12 @@ function showBuyCards($db, $uid) {
     }
 
     // listings-grid is the 3 column grid from the home page
-    print "<div class='listings-grid'>\n";
+    print "<section class='listings-grid'>\n";
 
     foreach ($rows as $row) {
-        $id     = $row['listing_id'];
-        $title  = htmlspecialchars($row['title']);   // so html in a title shows as text
-        $price  = $row['asking_price'];
-        $condition = str_replace("_", " ", $row['item_condition']);   // like_new -> like new
         $amount = $row['amount'];
         $status = $row['status'];
         $seller = htmlspecialchars($row['first_name'] . " " . $row['last_name']);
-
-        // image_url is NULL when the seller didn't upload a photo
-        if ($row['image_url'] == NULL) {
-            $photo = "No photo attached";
-        }
-        else {
-            $photo = "<img src='" . $row['image_url'] . "' alt=''>";
-        }
 
         // one sentence for the card, from the newest offer and the listing status together
         // the newest offer is either mine or a counter from the seller
@@ -146,25 +134,12 @@ function showBuyCards($db, $uid) {
             $cardClass = "deal-past";
             $badge     = "Closed";
         }
-?>
-        <div class="listing-card <?php print $cardClass; ?>">
-            <!-- the top of the card links to the listing page Abiral is making -->
-            <a class="deal-card" href="listing.php?id=<?php print $id; ?>">
-                <div class="listing-card-image"><?php print $photo; ?></div>
-                <div class="listing-condition"><?php print $condition; ?></div>
-                <span class="deal-badge"><?php print $badge; ?></span>
-                <div class="listing-card-heading">
-                    <h3><?php print $title; ?></h3>
-                    <span class="listing-price">$<?php print $price; ?></span>
-                </div>
-            </a>
-            <p class="listing-meta"><?php print $statusText; ?></p>
-            <div class="listing-seller">Seller: <?php print $seller; ?></div>
-        </div>
-<?php
+
+        // the bottom of a buying card names the seller
+        showDealCard($row, $row['asking_price'], $badge, $cardClass, $statusText, "Seller: $seller");
     }
 
-    print "</div>\n";
+    print "</section>\n";
 }
 
 
@@ -197,22 +172,12 @@ function showSellCards($db, $uid, $waiting) {
         return;
     }
 
-    print "<div class='listings-grid'>\n";
+    print "<section class='listings-grid'>\n";
 
     foreach ($rows as $row) {
         $id     = $row['listing_id'];
-        $title  = htmlspecialchars($row['title']);
-        $price  = $row['price'];
-        $condition = str_replace("_", " ", $row['item_condition']);
         $count  = $row['offer_count'];
         $status = $row['status'];
-
-        if ($row['image_url'] == NULL) {
-            $photo = "No photo attached";
-        }
-        else {
-            $photo = "<img src='" . $row['image_url'] . "' alt=''>";
-        }
 
         // one sentence for the card: sold, needs my answer, waiting on the buyer, or no offers
         if ($status == "sold") {
@@ -256,38 +221,69 @@ function showSellCards($db, $uid, $waiting) {
             $cardClass = "deal-current";
             $badge     = "For sale";
         }
-?>
-        <div class="listing-card <?php print $cardClass; ?>">
-            <a class="deal-card" href="listing.php?id=<?php print $id; ?>">
-                <div class="listing-card-image"><?php print $photo; ?></div>
-                <div class="listing-condition"><?php print $condition; ?></div>
-                <span class="deal-badge"><?php print $badge; ?></span>
-                <div class="listing-card-heading">
-                    <h3><?php print $title; ?></h3>
-                    <span class="listing-price">$<?php print $price; ?></span>
-                </div>
-            </a>
-            <p class="listing-meta"><?php print $statusText; ?></p>
-<?php
-        // edit and delete go to Abiral's code in index.php, same as his My Listings page
-        // only active listings get them, no point changing something that already sold
-        // the buttons use Abiral's nav-button style, same look as the Log Out button
+
+        // the bottom of a selling card has Edit and Delete, but only while it's for sale
         if ($status == "active") {
-?>
-            <div class="listing-seller deal-actions">
-                <a class="nav-button nav-button-outline" href="index.php?action=editListing&listing_id=<?php print $id; ?>">Edit</a>
-                <form method="post" action="index.php?action=deleteListing">
-                    <input type="hidden" name="listing_id" value="<?php print $id; ?>">
-                    <input class="nav-button nav-button-outline" type="submit" value="Delete">
-                </form>
-            </div>
-<?php
+            $bottom = "edit";
+        }
+        else {
+            $bottom = "";
         }
 
-        print "</div>\n";
+        showDealCard($row, $row['price'], $badge, $cardClass, $statusText, $bottom);
     }
 
-    print "</div>\n";
+    print "</section>\n";
+}
+
+
+// prints one card, both tabs use it so the html is only written once
+// $row has listing_id, title, item_condition and image_url
+// $bottom is the last line: "edit" for the Edit and Delete buttons, any other text is printed, "" is nothing
+function showDealCard($row, $price, $badge, $cardClass, $statusText, $bottom) {
+
+    $id        = $row['listing_id'];
+    $title     = htmlspecialchars($row['title']);   // so html in a title shows as text
+    $condition = str_replace("_", " ", $row['item_condition']);   // like_new -> like new
+
+    // image_url is NULL when the seller didn't upload a photo
+    if ($row['image_url'] == NULL) {
+        $photo = "No photo attached";
+    }
+    else {
+        $photo = "<img src='" . $row['image_url'] . "' alt=''>";
+    }
+?>
+<article class="listing-card <?php print $cardClass; ?>">
+    <figure class="listing-card-image"><?php print $photo; ?></figure>
+    <p class="deal-tags">
+        <span class="listing-condition"><?php print $condition; ?></span>
+        <span class="deal-badge"><?php print $badge; ?></span>
+    </p>
+    <!-- the title links to Abiral's listing page -->
+    <h3 class="listing-card-heading">
+        <a href="listing.php?id=<?php print $id; ?>"><?php print $title; ?></a>
+        <span class="listing-price">$<?php print $price; ?></span>
+    </h3>
+    <p class="listing-meta"><?php print $statusText; ?></p>
+<?php
+    // edit and delete go to Abiral's code in index.php, same as his My Listings page
+    if ($bottom == "edit") {
+?>
+    <footer class="listing-seller deal-actions">
+        <a class="nav-button nav-button-outline" href="index.php?action=editListing&listing_id=<?php print $id; ?>">Edit</a>
+        <form method="post" action="index.php?action=deleteListing">
+            <input type="hidden" name="listing_id" value="<?php print $id; ?>">
+            <input class="nav-button nav-button-outline" type="submit" value="Delete">
+        </form>
+    </footer>
+<?php
+    }
+    else if ($bottom != "") {
+        print "    <footer class='listing-seller'>$bottom</footer>\n";
+    }
+
+    print "</article>\n";
 }
 
 
@@ -331,18 +327,16 @@ function showWaitingOffers($rows, $view) {
 <tr>
     <td><?php print $sentence; ?></td>
     <td>
-        <div class="deal-actions">
-            <form method="post" action="deals.php?op=accept&view=<?php print $view; ?>">
-                <input type="hidden" name="offer_id" value="<?php print $offerId; ?>">
-                <input class="nav-button" type="submit" value="Accept">
-            </form>
-            <form method="post" action="deals.php?op=reject&view=<?php print $view; ?>">
-                <input type="hidden" name="offer_id" value="<?php print $offerId; ?>">
-                <input class="nav-button nav-button-outline" type="submit" value="Reject">
-            </form>
-        </div>
-        <!-- counter: a new amount and an optional note -->
-        <form class="deal-actions deal-counter" method="post" action="deals.php?op=counter&view=<?php print $view; ?>">
+        <form method="post" action="deals.php?op=accept&view=<?php print $view; ?>">
+            <input type="hidden" name="offer_id" value="<?php print $offerId; ?>">
+            <input class="nav-button" type="submit" value="Accept">
+        </form>
+        <form method="post" action="deals.php?op=reject&view=<?php print $view; ?>">
+            <input type="hidden" name="offer_id" value="<?php print $offerId; ?>">
+            <input class="nav-button nav-button-outline" type="submit" value="Reject">
+        </form>
+        <!-- counter: a new amount and an optional note, on its own line -->
+        <form class="deal-counter" method="post" action="deals.php?op=counter&view=<?php print $view; ?>">
             <input type="hidden" name="offer_id" value="<?php print $offerId; ?>">
             <input class="form-control" type="number" name="amount" min="0.01" max="<?php print $asking; ?>" step="0.01" placeholder="Amount" required>
             <input class="form-control" type="text" name="note" maxlength="500" placeholder="Note (optional)">
