@@ -1,4 +1,7 @@
 <?php
+// Authors: Abiral Shrestha, Nick Pinto
+// listing functions: check, create, edit and delete a listing
+
 // Check the listing form and return any errors.
 function validateListing($db, $data, $photo = null) {
     $errors = [];

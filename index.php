@@ -1,4 +1,7 @@
 <?php
+// Authors: Abiral Shrestha, Nick Pinto
+// home page and listing pages, picked with ?action=...
+
 require_once __DIR__ . '/util/auth.php';
 requireLogin();
 

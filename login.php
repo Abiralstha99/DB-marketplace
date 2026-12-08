@@ -1,5 +1,5 @@
 <?php
-// Author: Raiyat Haque
+// Authors: Raiyat Haque, Nick Pinto
 // login page: shows the login form and checks the email and password
 
 include_once("database/db_connect.php");

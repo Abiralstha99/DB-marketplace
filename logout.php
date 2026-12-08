@@ -1,5 +1,5 @@
 <?php
-// Author: Raiyat Haque
+// Authors: Raiyat Haque, Abiral Shrestha, Nick Pinto
 // logs the user out and goes back to the home page
 
 include_once("util/auth.php");

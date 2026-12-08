@@ -1,5 +1,5 @@
 <?php
-// Author: Raiyat Haque
+// Authors: Raiyat Haque, Nick Pinto
 // login and logout functions for Campus Marketplace
 // session variables set at login: $_SESSION['uid'], $_SESSION['name'], $_SESSION['role']
 

@@ -1,4 +1,6 @@
 <?php
+// Authors: Abiral Shrestha, Raiyat Haque, Nick Pinto
+// nav bar at the top of every page
 // Raiyat Haque: added session and the Log In / Log Out link
 include_once(__DIR__ . "/../../util/auth.php");
 ?>
