@@ -1,4 +1,6 @@
 <?php
+// Authors: Abiral Shrestha, Raiyat Haque, Nick Pinto
+// nav bar at the top of every page
 // Raiyat Haque: added session and the Log In / Log Out link
 include_once(__DIR__ . "/../../util/auth.php");
 ?>
@@ -9,29 +11,34 @@ include_once(__DIR__ . "/../../util/auth.php");
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Document</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.1/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-B/GM4XqrwHnWXNOWMbloTmrYXZg10cakYGmpfsR/bbzQ6JAJI4ihuyADKLnBgrCe" crossorigin="anonymous">
-    <link rel="stylesheet" href="/public/assets/css/style.css">
+    <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
-    <header class="border-bottom">
-        <nav class="container-fluid d-flex justify-content-between align-items-center px-5 py-2">
-            <div class="logo d-flex align-items-center gap-4">
-                <img src="/public/assets/images/gettysburg-logo.png" alt="Gettysburg Logo">
-                <span class="border-start border-secondary ps-4 fs-3 fw-bold text-primary-emphasis">Campus Marketplace</span>
+    <header class="site-header border-bottom">
+        <nav class="site-nav container-fluid">
+            <div class="logo">
+                <img src="assets/images/gettysburg-logo.png" alt="Gettysburg Logo">
+                <span>Campus Marketplace</span>
             </div>
 
-            <div class="nav-links d-flex align-items-center gap-5">
+            <div class="nav-links">
                 <a href="index.php">Home</a>
-                <a href="browse.php">Browse Listings</a>
-                <a href="listings.php">Sell an Item</a>
+                <a href="deals.php">My Deals</a> <!-- Nick Pinto: buy and sell tabs, replaces My Listings and My Offers -->
+                <a href="index.php?action=addListing">Sell an Item</a>
+
+                <!-- greeting and Log In / Log Out sit together, set apart from the page links -->
+                <div class="nav-account">
                 <?php
                     if (isset($_SESSION['uid'])) {
-                        print "<span>Hi, " . $_SESSION['name'] . "</span>\n";
-                        print "<a href='logout.php'>Log Out</a>\n";
+                        $name = htmlspecialchars($_SESSION['name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+                        print "<span class='nav-greeting'>Hi, <strong>$name</strong></span>\n";
+                        print "<a class='nav-button nav-button-outline' href='logout.php'>Log Out</a>\n";
                     }
                     else {
-                        print "<a href='login.php'>Log In</a>\n";
+                        print "<a class='nav-button' href='login.php'>Log In</a>\n";
                     }
                 ?>
+                </div>
             </div>
-        </nav>    
+        </nav>
     </header>

@@ -1,4 +1,5 @@
 <?php
+// Authors: Nick Pinto, Abiral Shrestha
 // Template. Copy this file to db_connect.php in this folder, then fill in $user and $pass.
 // db_connect.php is in .gitignore. Never put a real password in this template.
 $server = "127.0.0.1";
