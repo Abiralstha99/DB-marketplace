@@ -168,7 +168,12 @@ a photo needs two things that are not committed:
    composer install
    ```
 
-2. A `.env` file in the project root with the team's Cloudinary login:
+2. A `.env` file in the project root with the team's Cloudinary login. Copy
+   the example file, then replace the placeholder with the real value:
+
+   ```sh
+   cp .env.example .env
+   ```
 
    ```text
    CLOUDINARY_URL=cloudinary://<api_key>:<api_secret>@<cloud_name>
