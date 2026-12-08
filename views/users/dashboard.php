@@ -57,7 +57,9 @@ if (!defined('MARKETPLACE_ROUTED')) {
     <?php else: ?>
         <div class="listings-grid">
             <?php foreach ($listings as $row): ?>
-                <div class="listing-card">
+                <?php $listingId = (int) $row['listing_id']; ?>
+                <?php $postedAt = strtotime($row['created_at']); ?>
+                <a class="listing-card" href="index.php?id=<?= $listingId ?>">
                     <div class="listing-card-image">
                         <?php if ($row['image_url'] !== null): ?>
                             <img src="<?= htmlspecialchars($row['image_url']) ?>" alt="" loading="lazy">
@@ -72,9 +74,9 @@ if (!defined('MARKETPLACE_ROUTED')) {
                     </div>
                     <p class="listing-meta">
                         <?php if (!empty($row['pickup_location'])): ?>
-                            <?= htmlspecialchars($row['pickup_location']) ?> ·
+                            <span><?= htmlspecialchars($row['pickup_location']) ?></span>
                         <?php endif; ?>
-                        <?= date('M j, Y', strtotime($row['created_at'])) ?>
+                        <time datetime="<?= date('Y-m-d', $postedAt) ?>"><?= date('M j, Y', $postedAt) ?></time>
                     </p>
                     <div class="listing-seller">
                         <?= htmlspecialchars($row['seller_name']) ?>
@@ -82,7 +84,7 @@ if (!defined('MARKETPLACE_ROUTED')) {
                             '<?= htmlspecialchars(substr((string) $row['class_year'], -2)) ?>
                         <?php endif; ?>
                     </div>
-                </div>
+                </a>
             <?php endforeach; ?>
         </div>
     <?php endif; ?>

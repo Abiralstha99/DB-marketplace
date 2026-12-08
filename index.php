@@ -5,12 +5,13 @@
 require_once __DIR__ . '/util/auth.php';
 requireLogin();
 
-$action = $_GET['action'] ?? 'dashboard';
+$action = isset($_GET['id']) ? 'listingDetail' : ($_GET['action'] ?? 'dashboard');
 $routes = [
     'dashboard' => __DIR__ . '/views/users/dashboard.php',
     'addListing' => __DIR__ . '/views/users/listings.php',
     'editListing' => __DIR__ . '/views/users/listings.php',
     'deleteListing' => null,
+    'listingDetail' => __DIR__ . '/views/users/listing_detail.php',
 ];
 
 if (!is_string($action) || !array_key_exists($action, $routes)) {
@@ -30,9 +31,10 @@ require_once __DIR__ . '/util/listings.php';
 define('MARKETPLACE_ROUTED', true);
 
 $sellerId = $_SESSION['uid'];
-if ($action === 'editListing' || $action === 'deleteListing') {
-    $input = $action === 'editListing' ? $_GET : $_POST;
-    $listingId = filter_var($input['listing_id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+if ($action === 'editListing' || $action === 'deleteListing' || $action === 'listingDetail') {
+    $input = $action === 'deleteListing' ? $_POST : $_GET;
+    $query = $action === 'listingDetail' ? 'id' : 'listing_id';
+    $listingId = filter_var($input[$query] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
     if ($listingId === false) {
         http_response_code(404);
         exit('Listing not found.');
@@ -104,6 +106,14 @@ switch ($action) {
         $_SESSION['listing_management_success'] = 'Your listing has been deleted.';
         header('Location: deals.php?view=sell', true, 303);   // Nick: back to the sell tab on My Deals
         exit;
+    
+    case 'listingDetail':
+        $listing = getListingsById($db, $listingId);
+        if ($listing === false) {
+            http_response_code(404);
+            exit('Listing not found.');
+        }
+        break;
 }
 
 require __DIR__ . '/views/partials/header.php';

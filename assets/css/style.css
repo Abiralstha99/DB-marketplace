@@ -350,6 +350,7 @@ body {
 }
 
 .marketplace-search .form-control:focus-visible,
+.marketplace-dashboard a.listing-card:focus-visible,
 .marketplace-search .btn:focus-visible {
   outline: 3px solid var(--primary-color);
   outline-offset: 2px;
@@ -450,6 +451,7 @@ body {
 
 /* .listing-card-heading a = the title link on My Deals cards, so it doesn't turn blue and underlined */
 .recent-listings-actions a,
+.marketplace-dashboard a.listing-card,
 .listing-card-heading a {
     color: inherit;
     text-decoration: none;
@@ -556,6 +558,43 @@ body {
   padding-top: 16px;
   border-top: 1px solid var(--border-color);
   color: var(--muted-color);
+}
+
+.marketplace-dashboard .listing-card {
+  gap: 12px;
+}
+
+.marketplace-dashboard .listing-card-image {
+  height: auto;
+  aspect-ratio: 4 / 3;
+}
+
+.marketplace-dashboard :is(.listing-card-image, .listing-condition, .listing-price, .listing-meta) {
+  margin: 0;
+}
+
+.marketplace-dashboard .listing-card-heading {
+  align-items: baseline;
+}
+
+.marketplace-dashboard .listing-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 900px) {
+  .marketplace-dashboard .listings-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 575px) {
+  .marketplace-dashboard .listings-grid {
+    grid-template-columns: minmax(0, 1fr);
+    padding-inline: 0;
+  }
 }
 
 /* My Deals: the card title is one h3 with the price on the right */
@@ -752,4 +791,43 @@ h3.listing-card-heading {
     .listing-form-card {
         padding: 20px;
     }
+}
+
+.listing-detail {
+    padding: 50px 0;
+}
+
+.detail-image {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    background: var(--surface-color);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    color: var(--muted-color);
+}
+
+.detail-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.listing-detail h1 {
+    font-size: 30px;
+    font-weight: 700;
+    margin-bottom: 15px;
+}
+
+.listing-price {
+    color: var(--secondary-color);
+    font-size: 25px;
+    font-weight: 700;
+    margin-bottom: 25px;
+}
+
+.listing-info p {
+    margin-bottom: 12px;
 }

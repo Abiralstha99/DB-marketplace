@@ -159,17 +159,9 @@ function updateOwnedListing($db, $listingId, $sellerId, $data): int {
           AND status IN ('active', 'sold')
     ");
 
-    $sql->execute([
-        $categoryId,
-        $title,
-        $description,
-        $price,
-        $condition,
-        $pickup,
-        $listingId,
-        $sellerId
+    $sql->execute([$categoryId, $title, $description, $price, $condition, $pickup, $listingId,$sellerId
     ]);
-
+    
     return $sql->rowCount();
 }
 
@@ -180,4 +172,18 @@ function softDeleteOwnedListing($db, $listingId, $sellerId): bool {
         WHERE listing_id = ? AND seller_id = ? AND status IN ('active', 'sold')");
     $sql->execute([$listingId, $sellerId]);
     return $sql->rowCount() === 1;
+}
+
+// Load an active listing with its seller, category, and optional photo.
+function getListingsById($db, $listingId): array|false {
+    $sql = $db->prepare("SELECT l.listing_id, l.title, l.description, l.price, l.item_condition,
+            l.pickup_location, l.created_at, u.first_name, u.last_name, u.class_year,
+            c.name AS category_name, li.file_path
+        FROM listings l
+        JOIN users u ON l.seller_id = u.user_id
+        JOIN categories c ON l.category_id = c.category_id
+        LEFT JOIN listing_images li ON l.listing_id = li.listing_id
+        WHERE l.listing_id = ? AND l.status = 'active'");
+    $sql->execute([$listingId]);
+    return $sql->fetch();
 }
