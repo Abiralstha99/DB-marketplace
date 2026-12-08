@@ -6,7 +6,6 @@ $action = $_GET['action'] ?? 'dashboard';
 $routes = [
     'dashboard' => __DIR__ . '/views/users/dashboard.php',
     'addListing' => __DIR__ . '/views/users/listings.php',
-    'myListings' => __DIR__ . '/views/users/myListings.php',
     'editListing' => __DIR__ . '/views/users/listings.php',
     'deleteListing' => null,
 ];
@@ -68,12 +67,6 @@ switch ($action) {
         $formOptions = [];
         break;
 
-    case 'myListings':
-        $listings = getSellerListings($db, $sellerId);
-        $listingManagementSuccess = $_SESSION['listing_management_success'] ?? null;
-        unset($_SESSION['listing_management_success']);
-        break;
-
     case 'editListing':
         $data = getOwnedListing($db, $listingId, $sellerId);
         if ($data === false) {
@@ -92,7 +85,7 @@ switch ($action) {
                     exit('Listing not found.');
                 }
                 $_SESSION['listing_management_success'] = 'Your listing has been updated.';
-                header('Location: index.php?action=myListings', true, 303);
+                header('Location: deals.php?view=sell', true, 303);   // Nick: back to the sell tab on My Deals
                 exit;
             }
         }
@@ -106,7 +99,7 @@ switch ($action) {
             exit('Listing not found.');
         }
         $_SESSION['listing_management_success'] = 'Your listing has been deleted.';
-        header('Location: index.php?action=myListings', true, 303);
+        header('Location: deals.php?view=sell', true, 303);   // Nick: back to the sell tab on My Deals
         exit;
 }
 
