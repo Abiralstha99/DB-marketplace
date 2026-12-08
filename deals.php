@@ -131,12 +131,28 @@ function showBuyCards($db, $uid) {
         else {
             $statusText = "Your $" . $amount . " offer expired";
         }
+
+        // red badge while the deal is still going, gray card once it's over
+        // still going = the listing is for sale and the newest offer is waiting for an answer
+        if ($listingStatus == "active" && $status == "pending") {
+            $cardClass = "deal-current";
+            $badge     = "Negotiating";
+        }
+        else if ($status == "accepted") {
+            $cardClass = "deal-past";
+            $badge     = "Bought";
+        }
+        else {
+            $cardClass = "deal-past";
+            $badge     = "Closed";
+        }
 ?>
-        <div class="listing-card">
+        <div class="listing-card <?php print $cardClass; ?>">
             <!-- the top of the card links to the listing page Abiral is making -->
             <a class="deal-card" href="listing.php?id=<?php print $id; ?>">
                 <div class="listing-card-image"><?php print $photo; ?></div>
                 <div class="listing-condition"><?php print $condition; ?></div>
+                <span class="deal-badge"><?php print $badge; ?></span>
                 <div class="listing-card-heading">
                     <h3><?php print $title; ?></h3>
                     <span class="listing-price">$<?php print $price; ?></span>
@@ -225,11 +241,27 @@ function showSellCards($db, $uid, $waiting) {
         else {
             $statusText = "No open offers";   // every offer was declined, withdrawn or expired
         }
+
+        // red badge while the listing is for sale, gray card once it's sold
+        // "Negotiating" when an offer or my counter is waiting, "For sale" when nothing is
+        if ($status == "sold") {
+            $cardClass = "deal-past";
+            $badge     = "Sold";
+        }
+        else if (isset($waitingCount[$id]) || isset($myCounter[$id])) {
+            $cardClass = "deal-current";
+            $badge     = "Negotiating";
+        }
+        else {
+            $cardClass = "deal-current";
+            $badge     = "For sale";
+        }
 ?>
-        <div class="listing-card">
+        <div class="listing-card <?php print $cardClass; ?>">
             <a class="deal-card" href="listing.php?id=<?php print $id; ?>">
                 <div class="listing-card-image"><?php print $photo; ?></div>
                 <div class="listing-condition"><?php print $condition; ?></div>
+                <span class="deal-badge"><?php print $badge; ?></span>
                 <div class="listing-card-heading">
                     <h3><?php print $title; ?></h3>
                     <span class="listing-price">$<?php print $price; ?></span>

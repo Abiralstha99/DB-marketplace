@@ -560,6 +560,36 @@ body {
   width: 100%;
 }
 
+/* My Deals: the badge next to the condition on each card */
+/* red on deals that are still going (.deal-current), gray on finished ones (.deal-past) */
+.deal-badge {
+  display: inline-block;
+  margin: 0 0 16px 8px;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.deal-current .deal-badge {
+  background: #fde8e8;
+  color: #c62828;
+}
+
+.deal-past .deal-badge {
+  background: #e9ecef;
+  color: #6c757d;
+}
+
+/* finished deals are dulled with a gray card and a faded photo, so current ones stand out */
+.deal-past {
+  background: var(--surface-color);
+}
+
+.deal-past .listing-card-image img {
+  opacity: 0.5;
+}
+
 /* My Deals: the line under the Buying / Selling tabs that says what the tab is */
 .deal-tab-help {
   margin: 0 20px;
@@ -585,8 +615,10 @@ body {
   margin-top: 8px;
 }
 
+/* keep the amount box wide enough for its "Amount" placeholder */
 .deal-counter input[name="amount"] {
   width: 110px;
+  flex-shrink: 0;
 }
 
 .listings-empty {
