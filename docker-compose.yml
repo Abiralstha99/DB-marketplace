@@ -1,9 +1,9 @@
 # Local MySQL for development. Same database name as the class server (f26_anrt)
-# and the same MySQL major version (8.0), loaded from the backup and migrations.
+# and the same MySQL major version (8.0), loaded from schema.sql and seed.sql.
 #
-#   docker compose up -d                 start (first start loads and migrates the backup)
+#   docker compose up -d                 start (first start loads the schema and sample data)
 #   docker compose down                  stop, keep data
-#   docker compose down -v && docker compose up -d   reset to the committed backup
+#   docker compose down -v && docker compose up -d   reset to the committed sample data
 #
 # The login below is for this local container only and is reachable only from
 # this computer (bound to 127.0.0.1). It is not the class server login.
@@ -20,8 +20,8 @@ services:
       - "127.0.0.1:3307:3306"
     volumes:
       - db-data:/var/lib/mysql
-      - ./database/db_backup_proj2.sql:/docker-entrypoint-initdb.d/01-backup.sql:ro
-      - ./database/migrations/20261126_cloudinary_listing_images.sql:/docker-entrypoint-initdb.d/02-cloudinary-listing-images.sql:ro
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./database/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-umarketplace", "-pmarketplace-dev"]
       interval: 5s

@@ -183,8 +183,7 @@ The class server's database is often unreachable from a laptop, even on campus.
 For day-to-day work, run a local copy in Docker. It is MySQL 8.0 (the same
 version as the class server) and uses the same database name, `f26_anrt`.
 On first start with an empty volume, Docker imports
-`database/db_backup_proj2.sql` and then applies
-`database/migrations/20261126_cloudinary_listing_images.sql`.
+`database/schema.sql` and then the sample data in `database/seed.sql`.
 
 1. Install and open [Docker Desktop](https://www.docker.com/products/docker-desktop/).
 2. Start the database from the project root:
@@ -210,8 +209,7 @@ On first start with an empty volume, Docker imports
 The local database only listens on this computer, so its login is not a secret
 and is not your class server login.
 
-To discard your local data and reinitialize from the committed backup and
-migration:
+To discard your local data and reload the committed schema and sample data:
 
 ```sh
 docker compose down -v && docker compose up -d
