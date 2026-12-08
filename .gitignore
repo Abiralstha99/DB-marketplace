@@ -8,6 +8,8 @@
 /skills-lock.json
 AGENTS.md
 
+.env
+
 # Project-local documentation
 /docs/
 
