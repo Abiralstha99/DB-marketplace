@@ -1,4 +1,4 @@
-/* Authors: Abiral Shrestha, Nick Pinto */
+/* Authors: Abiral Shrestha, Nick Pinto, Raiyat Haque */
 /* styles for every page of the Campus Marketplace */
 
 :root {
@@ -844,7 +844,7 @@ h3.listing-card-heading {
 .listing-info p {
     margin-bottom: 12px;
 }
-/* Admin page */
+/* Admin page (Author: Raiyat Haque) */
 .admin-heading {
   margin: 24px 0 16px;
   color: var(--primary-color);
@@ -886,7 +886,7 @@ h3.listing-card-heading {
   font-weight: 600;
 }
 
-/* Report queue */
+/* Report queue (Author: Raiyat Haque) */
 .admin-card {
   overflow: hidden;
   border: 1px solid var(--border-color);
@@ -945,7 +945,7 @@ h3.listing-card-heading {
   color: var(--background-color);
 }
 
-/* Report action form */
+/* Report action form (Author: Raiyat Haque) */
 .report-form {
   display: flex;
   flex-wrap: wrap;
@@ -994,7 +994,7 @@ h3.listing-card-heading {
   font-weight: 600;
 }
 
-/* Admin link in the top bar, same look as the other nav links */
+/* Admin link in the top bar, same look as the other nav links (Author: Raiyat Haque) */
 .nav-account > a:not(.nav-button) {
   color: var(--primary-color);
   font-size: 17px;
@@ -1003,4 +1003,17 @@ h3.listing-card-heading {
 
 .nav-account > a:not(.nav-button):hover {
   color: var(--secondary-color);
+}
+
+/* Warn / Suspend / Ban buttons, orange like the open badge (Author: Raiyat Haque) */
+.user-form input[type='submit'] {
+  border-color: var(--secondary-color);
+  background: var(--secondary-color);
+  color: var(--background-color);
+}
+
+.user-form input[type='submit']:hover {
+  border-color: var(--hover-color);
+  background: var(--hover-color);
+  color: var(--background-color);
 }

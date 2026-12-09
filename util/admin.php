@@ -1,9 +1,10 @@
 <?php
-//Author: Raiyat Haque
-//functions for the admin pages
+// Authors: Raiyat Haque, Abiral Shrestha
+// functions for the admin pages: stats, report queue and manage users
+// Abiral Shrestha: added the transaction to handleReport
 
+// Author: Raiyat Haque
 // shows 3 numbers: new listings this week, items sold, open reports
-
 function showStats($db){
     $query = "SELECT COUNT(*) AS n FROM listings WHERE DATEDIFF(NOW(), created_at) <= 7";
     $res = $db->prepare($query);
@@ -45,7 +46,8 @@ function showStats($db){
     print "</div>\n";
 }
 
-//shows the reports that still need an admin action e.g open or under review
+// Author: Raiyat Haque
+// shows the reports that still need an admin (open or under review)
 function showReports($db){
     $query = "SELECT r.report_id, r.reason, r.details, r.status, r.created_at, r.reported_listing_id, rep.first_name AS reporter_name,
     u.first_name AS reported_first, u.last_name AS reported_last
@@ -105,7 +107,9 @@ function showReports($db){
     }
 }
 
-//runs when an admin clicks Dismiss, or Remove listing on a report
+// Author: Raiyat Haque
+// Fixed by: Abiral Shrestha (added a transaction so all the queries happen or none do)
+// runs when an admin clicks Dismiss or Remove listing on a report
 function handleReport($db){
     $reportId = $_POST['report_id'];
     $note = $_POST['note'];
@@ -159,6 +163,120 @@ function handleReport($db){
             $db->rollBack();
         }
         throw $error;
+    }
+}
+
+// Author: Raiyat Haque
+// search box plus a table of users with warn / suspend / ban buttons
+function showUsers($db){
+    $search = "";
+    if(isset($_GET['q'])){
+        $search = $_GET['q'];
+    }
+    $query = "SELECT user_id, first_name, last_name, email, role, account_status
+              FROM users
+              WHERE first_name LIKE ? OR last_name LIKE ? OR email LIKE ?
+              ORDER BY last_name";
+    $like = "%$search%";
+    $res = $db->prepare($query);
+    $res->execute([$like, $like, $like]);
+    $rows = $res->fetchAll();
+
+    $safeSearch = htmlspecialchars($search);
+
+    print "<h2 class='admin-heading'>Manage Users</h2>\n";
+    print "<form class='user-search' method='get' action='admin.php'>\n";
+    print "<input type='text' name='q' value='$safeSearch' placeholder='Search by name or email'>\n";
+    print "<input type='submit' value='Search'>\n";
+    print "</form>\n";
+
+    if(count($rows) == 0){
+        print "<p>No users found.</p>";
+    }
+
+    else{
+        print "<div class='admin-card'>\n";
+        print "<table class='table admin-table'>\n";
+        print "<tr><th>ID</th><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Action</th></tr>\n";
+
+        foreach($rows as $row){
+            $id = $row['user_id'];
+            $name = htmlspecialchars($row['first_name'] . " " . $row['last_name']);
+            $email = htmlspecialchars($row['email']);
+            $role = $row['role'];
+            $status = $row['account_status'];
+
+            print "<tr><td>$id</td><td>$name</td><td>$email</td><td>$role</td>";
+            print "<td><span class='status-badge status-$status'>$status</span></td>";
+            print "<td>\n";
+
+            // no buttons for admins or for users who are already banned
+            if($role == 'admin' || $status == 'banned'){
+                print "-\n";
+            }
+            else{
+                print "<form class='report-form user-form' method='post' action='admin.php?op=user'>\n";
+                print "<input type='hidden' name='user_id' value='$id'>\n";
+                print "<input type='text' name='note' placeholder='Reason' required>\n";
+                print "<input type='submit' name='decision' value='Warn'>\n";
+                print "<input type='submit' name='decision' value='Suspend'>\n";
+                print "<input type='submit' name='decision' value='Ban'>\n";
+                print "</form>\n";
+            }
+            print "</td></tr>\n";
+        }
+        print "</table>\n";
+        print "</div>\n";
+    }
+}
+
+// Author: Raiyat Haque
+// runs when an admin clicks Warn, Suspend or Ban on a user
+function handleUserAction($db){
+    $userId = $_POST['user_id'];
+    $note = $_POST['note'];
+    $decision = $_POST['decision'];
+    $adminId = $_SESSION['uid'];
+    
+    //only students can be warned, suspended or banned, never an admin
+    $query = "SELECT role FROM users WHERE user_id = ?";
+    $res = $db->prepare($query);
+    $res->execute([$userId]);
+    $row = $res->fetch();
+    if($row == false || $row['role'] != 'student'){
+        return;
+    }
+
+    $actionType = "";
+    $newStatus = "";
+
+    if($decision == 'Warn'){
+        $actionType = 'warn';
+    }
+
+    if($decision == 'Suspend'){
+        $actionType = 'suspend';
+        $newStatus = 'suspended';
+    }
+    
+    else if($decision == 'Ban'){
+        $actionType = 'ban';
+        $newStatus = 'banned';
+    }
+
+    // suspend and ban change the account, warn does not
+    if($newStatus != ""){
+        $query = "UPDATE users SET account_status = ? WHERE user_id = ?";
+        $res = $db->prepare($query);
+        $res->execute([$newStatus, $userId]);
+    }
+
+    //log every action
+    if($actionType != ""){
+        $query = "INSERT INTO moderation_actions (admin_id, target_user_id, action_type, reason, created_at)
+                   VALUES (?, ?, ?, ?, NOW())";
+        $res =  $db->prepare($query);
+        $res->execute([$adminId, $userId, $actionType, $note]);
     }
 }
 ?>
