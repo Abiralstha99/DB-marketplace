@@ -9,8 +9,7 @@
   --muted-color: #59667e;
   --border-color: #aab8cc;
   --hover-color: #d94e0b;
-  /* The site is designed for a light background. Bootstrap 6 otherwise follows the
-     computer's dark mode, which turns text and inputs light on our white page. */
+  --bs-body-font-family: "Open Sans", sans-serif;
   color-scheme: light;
 }
 
@@ -19,6 +18,11 @@ body {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
+}
+
+h1, h2, h3, h4, h5, h6,
+.h1, .h2, .h3, .h4, .h5, .h6 {
+  font-family: "Montserrat", sans-serif;
 }
 
 .site-footer {
@@ -542,6 +546,7 @@ body {
 
 .listing-price {
   color: var(--secondary-color);
+  font-family: var(--bs-body-font-family);
   font-size: 1.2rem;
   font-weight: 700;
   white-space: nowrap;
