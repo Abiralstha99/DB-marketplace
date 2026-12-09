@@ -3,19 +3,21 @@
 -- Written by hand so every row follows the rules in erd.dbml
 -- (for example, nobody makes an offer on their own listing).
 --
--- All people are fictional. Addresses start with "test." and are not real accounts.
--- Test login for every sample user: password CampusMarket-Test-2026
--- This password is for this sample data only. Never reuse it anywhere real.
+-- All people are fictional except the demo account for Nick Pinto. No address is a real mailbox.
+-- Test login for every sample user except Nick: password CampusMarket-Test-2026
+-- Nick's demo account (nick.pinto@test.com) has its own password: goodpass!
+-- These passwords are for this sample data only. Never reuse them anywhere real.
 --
 -- Handy test accounts:
 --   Admin:      test.dwhitfield@gettysburg.edu
+--   Demo:       nick.pinto@test.com             (deals on the Buying, Selling and Completed tabs)
 --   Student:    test.alindqvist@gettysburg.edu  (lots of deals, buying and selling)
 --   Student:    test.tkowalski@gettysburg.edu   (lots of deals, buying and selling)
 --   No deals:   test.moyelaran@gettysburg.edu   (admin), test.jcastellano@gettysburg.edu (new, never logged in)
 --   Suspended:  test.rbrandt@gettysburg.edu
 --   Banned:     test.dvasquez@gettysburg.edu
 
--- 11 users: 2 admins, 7 active students, 1 suspended, 1 banned
+-- 12 users: 2 admins, 8 active students, 1 suspended, 1 banned
 INSERT INTO users
   (user_id, email, password_hash, first_name, last_name, class_year, role, account_status, suspended_until, created_at, last_login_at)
 VALUES
@@ -29,7 +31,8 @@ VALUES
   (8,  'test.cokafor@gettysburg.edu',     '$2y$12$qzCaQ7othwsekzRJx8Nokuqx6FGayhREAq3uhVwQ/HPCs7cZQKXZ6', 'Casey',  'Okafor',     2030, 'student', 'active',    NULL,                  '2026-08-30 14:00:00', '2026-12-01 18:15:00'),
   (9,  'test.rbrandt@gettysburg.edu',     '$2y$12$Axgzo8PvWdE2YTMxIIPn.ejx7KEf/CL3KeAbSuZhsxePcSe5Q4QSm', 'Riley',  'Brandt',     2029, 'student', 'suspended', '2026-12-20 00:00:00', '2026-09-02 09:50:00', '2026-10-13 08:00:00'),
   (10, 'test.dvasquez@gettysburg.edu',    '$2y$12$k7mVxY8etEsbAztxlARruuP9MC6mvbnZCP3QHoZip7fJBZqcGARIG', 'Drew',   'Vasquez',    2028, 'student', 'banned',    NULL,                  '2026-09-03 16:45:00', '2026-09-24 22:10:00'),
-  (11, 'test.jcastellano@gettysburg.edu', '$2y$12$fpVTFje1nal1e2u7BhewjuODqZw88PzBEZOannPq8syzZAIj0m4uy', 'Jamie',  'Castellano', 2030, 'student', 'active',    NULL,                  '2026-11-28 14:00:00', NULL);
+  (11, 'test.jcastellano@gettysburg.edu', '$2y$12$fpVTFje1nal1e2u7BhewjuODqZw88PzBEZOannPq8syzZAIj0m4uy', 'Jamie',  'Castellano', 2030, 'student', 'active',    NULL,                  '2026-11-28 14:00:00', NULL),
+  (12, 'nick.pinto@test.com',             '$2y$12$wdhZ2MLB2GR1FspZRoSXFO5YcUpptPMRlK9rT0HEXtILjuAWL87d.', 'Nick',   'Pinto',      2027, 'student', 'active',    NULL,                  '2026-09-01 12:00:00', '2026-12-01 20:00:00');
 
 -- 7 categories: the 6 landing page tiles plus Lab Supplies
 INSERT INTO categories (category_id, name) VALUES
@@ -41,7 +44,8 @@ INSERT INTO categories (category_id, name) VALUES
   (6, 'Free Stuff'),
   (7, 'Lab Supplies');
 
--- 29 listings: 15 active, 12 sold, 1 deleted by the seller, 1 removed by an admin.
+-- 33 listings: 17 active, 14 sold, 1 deleted by the seller, 1 removed by an admin.
+-- 30 to 33 are for Nick's demo account (30 and 31 his for sale, 32 his sold, 33 bought by him).
 -- Every category has an active listing. Price 0.00 = free.
 INSERT INTO listings
   (listing_id, seller_id, category_id, title, description, price, item_condition, pickup_location, status, created_at, updated_at, sold_at)
@@ -74,9 +78,13 @@ VALUES
   (26, 7, 7, 'Chemistry lab coat, size M',            'Never worn, still folded from the store.',                                                   15.00, 'new',      'McCreary Hall',          'active',  '2026-11-26 11:00:00', '2026-11-26 11:00:00', NULL),
   (27, 8, 7, 'Dissection kit',                        'Full kit for BIO 112 lab, never opened.',                                                    18.00, 'new',      'McCreary Hall',          'sold',    '2026-11-03 12:00:00', '2026-11-07 15:00:00', '2026-11-07 15:00:00'),
   (28, 8, 7, 'Safety goggles, 2 pairs',               'Anti-fog and they fit over glasses.',                                                         8.00, 'new',      'McCreary Hall',          'sold',    '2026-11-04 09:00:00', '2026-11-06 13:00:00', '2026-11-06 13:00:00'),
-  (29, 8, 6, 'Moving boxes, free',                    'About ten flattened boxes, a few medium and a few large.',                                    0.00, 'good',     'Quarry Suites',          'active',  '2026-11-30 13:00:00', '2026-11-30 13:00:00', NULL);
+  (29, 8, 6, 'Moving boxes, free',                    'About ten flattened boxes, a few medium and a few large.',                                    0.00, 'good',     'Quarry Suites',          'active',  '2026-11-30 13:00:00', '2026-11-30 13:00:00', NULL),
+  (30, 12, 3, 'Computer monitor, 24 inch',            'HDMI and VGA inputs, and the stand tilts. Power cable included.',                            60.00, 'good',     'Glatfelter Hall',        'active',  '2026-11-06 15:00:00', '2026-11-06 15:00:00', NULL),
+  (31, 12, 1, 'Data Structures textbook',             'Used for CS 216. No writing inside.',                                                        40.00, 'good',     'Musselman Library',      'active',  '2026-11-07 10:00:00', '2026-11-07 10:00:00', NULL),
+  (32, 12, 2, 'Desk chair',                           'Rolling chair with arm rests. The seat cushion is a little worn.',                           35.00, 'fair',     'Hanson Hall',            'sold',    '2026-10-20 12:00:00', '2026-10-26 17:00:00', '2026-10-26 17:00:00'),
+  (33, 7,  5, 'Rice cooker',                          'Makes up to 3 cups. Used a handful of times.',                                               25.00, 'like_new', 'Servo',                  'sold',    '2026-10-28 13:00:00', '2026-11-02 12:00:00', '2026-11-02 12:00:00');
 
--- 16 photos, at most one per listing. The other 13 listings have no photo.
+-- 16 photos, at most one per listing. The other 17 listings have no photo.
 -- Photos are from Wikimedia Commons (author and license are on each file's page).
 -- They aren't on Cloudinary, so cloudinary_public_id just names the sample photo.
 INSERT INTO listing_images (image_id, listing_id, file_path, cloudinary_public_id, uploaded_at) VALUES
@@ -118,7 +126,7 @@ INSERT INTO favorites (user_id, listing_id, created_at) VALUES
   (3, 24, '2026-11-21 10:00:00'),
   (8, 12, '2026-11-21 08:00:00');
 
--- 31 offers, covering every status.
+-- 38 offers, covering every status. 32 to 38 are for Nick's demo account.
 -- A counter marks the offer it answers 'countered' and adds a new row pointing to it (parent_offer_id).
 -- made_by_id is the buyer, or the seller when the seller counters.
 -- Counter chains:
@@ -128,6 +136,8 @@ INSERT INTO favorites (user_id, listing_id, created_at) VALUES
 --   20 -> 21         Alex offers, Taylor counters, still waiting on Alex
 --   22 -> 23 -> 24   Taylor offers, Alex counters, Taylor counters back, Alex accepts (sold)
 --   28 -> 29 -> 30   Sam offers, Morgan counters, Sam counters back, still waiting on Morgan
+--   32 -> 33         Casey offers, Nick counters, still waiting on Casey
+--   35 -> 36         Nick offers, Jordan counters, Nick accepts (sold)
 INSERT INTO offers
   (offer_id, listing_id, buyer_id, made_by_id, parent_offer_id, amount, note, status, created_at, responded_at)
 VALUES
@@ -161,9 +171,16 @@ VALUES
   (28, 23, 4, 4, NULL, 12.00, NULL,                                         'countered', '2026-11-24 09:00:00', '2026-11-24 15:00:00'),
   (29, 23, 4, 6, 28,   16.00, 'Could do $16.',                              'countered', '2026-11-24 15:00:00', '2026-11-25 10:00:00'),
   (30, 23, 4, 4, 29,   14.00, 'Would $14 work?',                            'pending',   '2026-11-25 10:00:00', NULL),
-  (31, 24, 3, 3, NULL, 10.00, 'Is $10 okay?',                               'pending',   '2026-11-29 19:00:00', NULL);
+  (31, 24, 3, 3, NULL, 10.00, 'Is $10 okay?',                               'pending',   '2026-11-29 19:00:00', NULL),
+  (32, 31, 8, 8, NULL, 25.00, 'Would you take $25?',                        'countered', '2026-11-21 14:00:00', '2026-11-22 09:00:00'),
+  (33, 31, 8, 12, 32,  32.00, 'Could do $32, there''s no writing in it.',    'pending',   '2026-11-22 09:00:00', NULL),
+  (34, 32, 4, 4, NULL, 30.00, 'I can pick it up tonight.',                  'accepted',  '2026-10-22 18:00:00', '2026-10-23 09:00:00'),
+  (35, 33, 12, 12, NULL, 15.00, 'Would you take $15?',                      'countered', '2026-10-29 10:00:00', '2026-10-29 20:00:00'),
+  (36, 33, 12, 7, 35,  20.00, 'I can do $20.',                              'accepted',  '2026-10-29 20:00:00', '2026-10-30 08:00:00'),
+  (37, 22, 12, 12, NULL, 8.00, 'Can pick up at Quarry this week.',          'pending',   '2026-11-26 16:00:00', NULL),
+  (38, 19, 12, 12, NULL, 18.00, NULL,                                       'rejected',  '2026-11-09 12:00:00', '2026-11-10 09:00:00');
 
--- 12 transactions, one for each sold listing.
+-- 14 transactions, one for each sold listing.
 -- 6, 7, 9 and 10 were bought at the asking price with no offer. 8 was a free item.
 INSERT INTO transactions (transaction_id, listing_id, buyer_id, offer_id, final_price, completed_at) VALUES
   (1,  1,  5, 2,    43.00, '2026-09-06 15:30:00'),
@@ -177,7 +194,9 @@ INSERT INTO transactions (transaction_id, listing_id, buyer_id, offer_id, final_
   (9,  28, 3, NULL,  8.00, '2026-11-06 13:00:00'),
   (10, 27, 4, NULL, 18.00, '2026-11-07 15:00:00'),
   (11, 18, 7, 18,    8.00, '2026-11-20 16:00:00'),
-  (12, 15, 5, 24,   30.00, '2026-11-24 17:00:00');
+  (12, 15, 5, 24,   30.00, '2026-11-24 17:00:00'),
+  (13, 32, 4, 34,   30.00, '2026-10-26 17:00:00'),
+  (14, 33, 12, 36,  20.00, '2026-11-02 12:00:00');
 
 -- 15 reviews: the reviewer and reviewee are always the two people in the sale.
 -- Both sides reviewed: 1, 3, 6, 10. Only the buyer: 2, 4, 5, 7, 8, 9. Only the seller: 11.
