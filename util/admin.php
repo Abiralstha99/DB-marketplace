@@ -111,38 +111,54 @@ function handleReport($db){
     $note = $_POST['note'];
     $decision = $_POST['decision'];
     $adminId = $_SESSION['uid'];
-    $newStatus = "";
 
-    if($decision == 'Dismiss'){
-        $newStatus = 'dismissed';
-    }
-    else if($decision == 'Remove listing'){
-        $newStatus = 'actioned';
+    $db->beginTransaction();
+    try {
+        $newStatus = "";
+        if($decision == 'Dismiss'){
+            $newStatus = 'dismissed';
+        }
+        else if($decision == 'Remove listing'){
+            $newStatus = 'actioned';
 
-        //find the listing this report is about
-        $query = "SELECT reported_listing_id FROM reports WHERE report_id = ?";
-        $res = $db->prepare($query);
-        $res->execute([$reportId]);
-        $row = $res->fetch();
-        $listingId = $row['reported_listing_id'];
+            //find the listing this report is about
+            $query = "SELECT reported_listing_id FROM reports WHERE report_id = ?";
+            $res = $db->prepare($query);
+            $res->execute([$reportId]);
+            $row = $res->fetch();
+            if($row === false || $row['reported_listing_id'] === null){
+                throw new RuntimeException('The report does not reference a listing.');
+            }
+            $listingId = $row['reported_listing_id'];
 
-        //hide the listing from the site
-        $query = "UPDATE listings SET status = 'removed', updated_at = NOW() WHERE listing_id = ?";
-        $res = $db->prepare($query);
-        $res->execute([$listingId]);
+            //hide the listing from the site
+            $query = "UPDATE listings SET status = 'removed', updated_at = NOW() WHERE listing_id = ?";
+            $res = $db->prepare($query);
+            $res->execute([$listingId]);
 
-        //log what the admin did
-        $query = "INSERT INTO moderation_actions(admin_id, target_listing_id, report_id, action_type, reason, created_at)
-                  VALUES (?,?,?, 'remove_listing', ?, NOW())";
-        $res = $db->prepare($query);
-        $res->execute([$adminId, $listingId, $reportId, $note]);
-    }
+            //log what the admin did
+            $query = "INSERT INTO moderation_actions(admin_id, target_listing_id, report_id, action_type, reason, created_at)
+                      VALUES (?,?,?, 'remove_listing', ?, NOW())";
+            $res = $db->prepare($query);
+            $res->execute([$adminId, $listingId, $reportId, $note]);
+        }
 
-    if($newStatus != ""){
-        //close the report with who handled it and why
-        $query = "UPDATE reports SET status = ?, reviewed_by = ?, resolution_note = ?, reviewed_at = NOW() WHERE report_id = ?";
-        $res = $db->prepare($query);
-        $res->execute([$newStatus, $adminId, $note, $reportId]);
+        if($newStatus != ""){
+            //close the report with who handled it and why
+            $query = "UPDATE reports SET status = ?, reviewed_by = ?, resolution_note = ?, reviewed_at = NOW()
+                      WHERE report_id = ? AND status IN ('open', 'under_review')";
+            $res = $db->prepare($query);
+            $res->execute([$newStatus, $adminId, $note, $reportId]);
+            if($res->rowCount() !== 1){
+                throw new RuntimeException('The report is no longer open for review.');
+            }
+        }
+        $db->commit();
+    } catch (Throwable $error) {
+        if($db->inTransaction()){
+            $db->rollBack();
+        }
+        throw $error;
     }
 }
 ?>
