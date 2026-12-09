@@ -52,32 +52,55 @@ function keepLatestOfferPerListing($offers) {
 }
 
 
-// get the listings i'm selling, for the cards on the selling tab
+// get the listings i'm still selling, for the cards on the selling tab
 // offer_count is how many offers (counters too) each listing has
-// for a sold listing, buyer_first, buyer_last and final_price say who bought it and for how much
+// sold listings are on the completed tab instead (getMyCompletedDeals)
 // $uid = $_SESSION['uid']
 function getMySellingListings($db, $uid) {
 
     // LEFT JOIN offers so a listing with no offers still shows up, with a count of 0
     // (COUNT(o.offer_id) skips the NULLs, COUNT(*) would say 1)
-    // LEFT JOIN transactions and users (the buyer) so unsold listings still show up, with NULLs
-    // deleted and removed listings are left out
+    // only active listings: sold ones are on the completed tab, deleted and removed ones are left out
     $query = "SELECT l.listing_id, l.title, l.price, l.item_condition, l.status,
                      i.file_path AS image_url,
-                     b.first_name AS buyer_first, b.last_name AS buyer_last, t.final_price,
                      COUNT(o.offer_id) AS offer_count
               FROM   listings l
               LEFT JOIN listing_images i ON l.listing_id = i.listing_id
               LEFT JOIN offers o         ON l.listing_id = o.listing_id
-              LEFT JOIN transactions t   ON l.listing_id = t.listing_id
-              LEFT JOIN users b          ON t.buyer_id   = b.user_id
-              WHERE  l.seller_id = ? AND l.status IN ('active', 'sold')
-              GROUP BY l.listing_id, l.title, l.price, l.item_condition, l.status, i.file_path,
-                       b.first_name, b.last_name, t.final_price
-              ORDER BY l.status, l.listing_id DESC";   // 'active' sorts before 'sold', then newest first
+              WHERE  l.seller_id = ? AND l.status = 'active'
+              GROUP BY l.listing_id, l.title, l.price, l.item_condition, l.status, i.file_path
+              ORDER BY l.listing_id DESC";   // newest first
 
     $sql = $db->prepare($query);
     $sql->execute([$uid]);
+
+    return $sql->fetchAll();
+}
+
+
+// get every sale i was part of, as the buyer or the seller, for the completed tab
+// one row per transaction, newest sale first
+// both names come back (seller_ and buyer_), and the page shows the other person's
+// $uid = $_SESSION['uid']
+function getMyCompletedDeals($db, $uid) {
+
+    // users is joined twice: s is the seller (from the listing), b is the buyer (from the transaction)
+    // LEFT JOIN on listing_images so listings with no photo still show up (image_url is NULL)
+    $query = "SELECT t.final_price, t.buyer_id,
+                     l.listing_id, l.title, l.price AS asking_price, l.item_condition, l.status AS listing_status,
+                     s.first_name AS seller_first, s.last_name AS seller_last,
+                     b.first_name AS buyer_first,  b.last_name AS buyer_last,
+                     i.file_path AS image_url
+              FROM   transactions t
+              JOIN   listings l ON t.listing_id = l.listing_id
+              JOIN   users s    ON l.seller_id  = s.user_id
+              JOIN   users b    ON t.buyer_id   = b.user_id
+              LEFT JOIN listing_images i ON l.listing_id = i.listing_id
+              WHERE  t.buyer_id = ? OR l.seller_id = ?
+              ORDER BY t.completed_at DESC";
+
+    $sql = $db->prepare($query);
+    $sql->execute([$uid, $uid]);
 
     return $sql->fetchAll();
 }
@@ -204,6 +227,9 @@ function acceptOffer($db, $uid, $offerId) {
     else if ($closed > 1) {
         $message = $message . " The $closed other offers on it were closed.";
     }
+
+    // the card leaves this tab, so say where it went
+    $message = $message . " It's on your Completed tab now.";
 
     return $message;
 }

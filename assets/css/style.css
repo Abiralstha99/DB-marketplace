@@ -616,7 +616,7 @@ h3.listing-card-heading {
 }
 
 /* My Deals: the badge next to the condition on each card */
-/* red on deals that are still going (.deal-current), gray on finished ones (.deal-past) */
+/* red on deals that are still going (.deal-current), gray on finished ones (.deal-past, and .deal-done on the Completed tab) */
 .deal-badge {
   display: inline-block;
   margin: 0 0 16px 8px;
@@ -631,7 +631,8 @@ h3.listing-card-heading {
   color: #c62828;
 }
 
-.deal-past .deal-badge {
+.deal-past .deal-badge,
+.deal-done .deal-badge {
   background: #e9ecef;
   color: #6c757d;
 }

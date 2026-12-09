@@ -1,8 +1,9 @@
 <?php
 // Author: Nick Pinto
-// my deals page, has a Buying / Selling toggle at the top
-// buying  = listings i made offers on (?view=buy)
-// selling = listings i'm selling (?view=sell)
+// my deals page, has Buying / Selling / Completed tabs at the top
+// buying    = listings i made offers on and didn't buy (?view=buy)
+// selling   = listings i'm still selling (?view=sell)
+// completed = everything i bought or sold (?view=done)
 // offers that need my answer are listed above the cards, with Accept, Reject and Counter
 // the Make an offer form on a listing's page (views/users/listing_detail.php) posts here too
 
@@ -23,17 +24,25 @@ if (isset($_GET['view'])) {
 }
 
 // the tab we're on gets is-active, that's the class that makes a pill dark on the home page
-// anything other than sell counts as buy
+// anything other than sell or done counts as buy
 if ($view == "sell") {
     $buyClass  = "";
     $sellClass = "is-active";
-    $tabHelp   = "Items you've put up for sale.";
+    $doneClass = "";
+    $tabHelp   = "Items you have for sale. Sold ones move to Completed.";
+}
+else if ($view == "done") {
+    $buyClass  = "";
+    $sellClass = "";
+    $doneClass = "is-active";
+    $tabHelp   = "Everything you've bought or sold.";
 }
 else {
     $view      = "buy";
     $buyClass  = "is-active";
     $sellClass = "";
-    $tabHelp   = "Items you've made an offer on.";
+    $doneClass = "";
+    $tabHelp   = "Items you've made an offer on. Ones you bought move to Completed.";
 }
 
 // $op is the answer to an offer, same as $op in viewTitans.php
@@ -72,11 +81,17 @@ if ($op != "view") {
 // shows the buy tab, one card for each listing i made an offer on
 function showBuyCards($db, $uid) {
 
-    // keep only the newest offer for each listing 
-    $rows = keepLatestOfferPerListing(getOffersIMade($db, $uid));
+    // keep only the newest offer for each listing,
+    // then leave out the ones i bought (newest offer accepted), they're on the completed tab
+    $rows = [];
+    foreach (keepLatestOfferPerListing(getOffersIMade($db, $uid)) as $row) {
+        if ($row['status'] != "accepted") {
+            $rows[] = $row;
+        }
+    }
 
     if (count($rows) == 0) {
-        print "<p class='listings-empty'>You haven't made any offers yet. <a href='index.php'>Browse listings</a></p>\n";
+        print "<p class='listings-empty'>You don't have any offers going. <a href='index.php'>Browse listings</a></p>\n";
         return;
     }
 
@@ -94,10 +109,7 @@ function showBuyCards($db, $uid) {
         $listingStatus = $row['listing_status'];
         $mine = ($row['made_by_id'] == $uid);
 
-        if ($status == "accepted") {
-            $statusText = "You bought this for $" . $amount;
-        }
-        else if ($listingStatus == "sold") {
+        if ($listingStatus == "sold") {
             $statusText = "Sold to someone else";
         }
         else if ($listingStatus == "deleted") {
@@ -130,10 +142,6 @@ function showBuyCards($db, $uid) {
         if ($listingStatus == "active" && $status == "pending") {
             $cardClass = "deal-current";
             $badge     = "Negotiating";
-        }
-        else if ($status == "accepted") {
-            $cardClass = "deal-past";
-            $badge     = "Bought";
         }
         else {
             $cardClass = "deal-past";
@@ -173,30 +181,20 @@ function showSellCards($db, $uid, $waiting) {
     }
 
     if (count($rows) == 0) {
-        print "<p class='listings-empty'>You aren't selling anything yet. <a href='index.php?action=addListing'>Post an item</a></p>\n";
+        print "<p class='listings-empty'>You don't have anything for sale right now. <a href='index.php?action=addListing'>Post an item</a></p>\n";
         return;
     }
 
     print "<section class='listings-grid'>\n";
 
+    // every listing here is still for sale (sold ones are on the completed tab)
     foreach ($rows as $row) {
         $id     = $row['listing_id'];
         $count  = $row['offer_count'];
         $status = $row['status'];
 
-        // one sentence for the card: sold, needs my answer, waiting on the buyer, or no offers
-        if ($status == "sold") {
-            $buyer = htmlspecialchars($row['buyer_first'] . " " . $row['buyer_last']);
-
-            // a free item is given away, not sold
-            if ($row['final_price'] == 0) {
-                $statusText = "Given to $buyer for free";
-            }
-            else {
-                $statusText = "Sold to $buyer for $" . $row['final_price'];
-            }
-        }
-        else if (isset($waitingCount[$id]) && $waitingCount[$id] == 1) {
+        // one sentence for the card: needs my answer, waiting on the buyer, or no offers
+        if (isset($waitingCount[$id]) && $waitingCount[$id] == 1) {
             $statusText = "1 offer needs your answer, see above";
         }
         else if (isset($waitingCount[$id])) {
@@ -212,30 +210,65 @@ function showSellCards($db, $uid, $waiting) {
             $statusText = "No open offers";   // every offer was declined, withdrawn or expired
         }
 
-        // red badge while the listing is for sale, gray card once it's sold
-        // "Negotiating" when an offer or my counter is waiting, "For sale" when nothing is
-        if ($status == "sold") {
-            $cardClass = "deal-past";
-            $badge     = "Sold";
-        }
-        else if (isset($waitingCount[$id]) || isset($myCounter[$id])) {
-            $cardClass = "deal-current";
-            $badge     = "Negotiating";
+        // red badge: "Negotiating" when an offer or my counter is waiting, "For sale" when nothing is
+        if (isset($waitingCount[$id]) || isset($myCounter[$id])) {
+            $badge = "Negotiating";
         }
         else {
-            $cardClass = "deal-current";
-            $badge     = "For sale";
+            $badge = "For sale";
         }
 
-        // the bottom of a selling card has Edit and Delete, but only while it's for sale
-        if ($status == "active") {
-            $bottom = "edit";
+        // the bottom of a selling card has the Edit and Delete buttons
+        showDealCard($row, $row['price'], $badge, "deal-current", $statusText, "edit", $status);
+    }
+
+    print "</section>\n";
+}
+
+
+// shows the completed tab, one card for each sale i was part of, bought or sold
+function showCompletedCards($db, $uid) {
+
+    $rows = getMyCompletedDeals($db, $uid);
+
+    if (count($rows) == 0) {
+        print "<p class='listings-empty'>You haven't bought or sold anything yet.</p>\n";
+        return;
+    }
+
+    print "<section class='listings-grid'>\n";
+
+    foreach ($rows as $row) {
+        $price  = $row['final_price'];
+        $seller = htmlspecialchars($row['seller_first'] . " " . $row['seller_last']);
+        $buyer  = htmlspecialchars($row['buyer_first'] . " " . $row['buyer_last']);
+
+        // if i'm the buyer on the sale i bought it, otherwise i'm the seller and sold it
+        // the badge, the sentence and the bottom line all depend on which side i was on
+        // a free item is given away, not sold
+        if ($row['buyer_id'] == $uid) {
+            $badge  = "Bought";
+            $bottom = "Seller: $seller";
+            if ($price == 0) {
+                $statusText = "You got this for free";
+            }
+            else {
+                $statusText = "You bought this for $" . $price;
+            }
         }
         else {
-            $bottom = "";
+            $badge  = "Sold";
+            $bottom = "Buyer: $buyer";
+            if ($price == 0) {
+                $statusText = "You gave this away for free";
+            }
+            else {
+                $statusText = "You sold this for $" . $price;
+            }
         }
 
-        showDealCard($row, $row['price'], $badge, $cardClass, $statusText, $bottom, $status);
+        // deal-done gives the gray badge without fading the card, every card on this tab is finished
+        showDealCard($row, $row['asking_price'], $badge, "deal-done", $statusText, $bottom, $row['listing_status']);
     }
 
     print "</section>\n";
@@ -380,6 +413,7 @@ include("views/partials/header.php");
     <ul class="category-row">
         <li><a class="category-pill <?php print $buyClass; ?>" href="deals.php?view=buy">Buying</a></li>
         <li><a class="category-pill <?php print $sellClass; ?>" href="deals.php?view=sell">Selling</a></li>
+        <li><a class="category-pill <?php print $doneClass; ?>" href="deals.php?view=done">Completed</a></li>
     </ul>
 </nav>
 
@@ -402,13 +436,19 @@ if (isset($_SESSION['deal_message'])) {
 
 // offers that need my answer go above the cards
 // loaded once here, the selling cards use the same rows for their counts
-$waiting = getOffersWaitingOnMe($db, $uid, $view);
-showWaitingOffers($waiting, $view);
+// the completed tab has nothing to answer, so it skips the table
+if ($view != "done") {
+    $waiting = getOffersWaitingOnMe($db, $uid, $view);
+    showWaitingOffers($waiting, $view);
+}
 
 // same as the switch in dashboard.php, show the cards for the tab we're on
 switch ($view) {
     case "sell":
         showSellCards($db, $uid, $waiting);
+        break;
+    case "done":
+        showCompletedCards($db, $uid);
         break;
     default:
         showBuyCards($db, $uid);
