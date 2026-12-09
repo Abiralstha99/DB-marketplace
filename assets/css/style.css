@@ -835,6 +835,7 @@ h3.listing-card-heading {
 
 .listing-info p {
     margin-bottom: 12px;
+}
 /* Admin page */
 .admin-heading {
   margin: 24px 0 16px;
@@ -994,5 +995,4 @@ h3.listing-card-heading {
 
 .nav-account > a:not(.nav-button):hover {
   color: var(--secondary-color);
-}
 }
