@@ -830,4 +830,163 @@ h3.listing-card-heading {
 
 .listing-info p {
     margin-bottom: 12px;
+/* Admin page */
+.admin-heading {
+  margin: 24px 0 16px;
+  color: var(--primary-color);
+  font-weight: 700;
+}
+
+.stats-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.stat-card {
+  flex: 1;
+  min-width: 200px;
+  padding: 24px;
+  border: 1px solid var(--border-color);
+  border-top: 6px solid var(--primary-color);
+  border-radius: 12px;
+  background: var(--surface-color);
+}
+
+.stat-card-alert {
+  border-top-color: var(--secondary-color);
+}
+
+.stat-number {
+  font-size: 2.5rem;
+  font-weight: 700;
+  color: var(--primary-color);
+}
+
+.stat-card-alert .stat-number {
+  color: var(--secondary-color);
+}
+
+.stat-label {
+  color: var(--muted-color);
+  font-weight: 600;
+}
+
+/* Report queue */
+.admin-card {
+  overflow: hidden;
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  background: var(--background-color);
+}
+
+.admin-table {
+  margin: 0;
+}
+
+.admin-table th {
+  padding: 14px 16px;
+  background-color: var(--primary-color);
+  color: var(--background-color);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.admin-table td {
+  padding: 14px 16px;
+  vertical-align: middle;
+  color: var(--primary-color);
+}
+
+.admin-table tr:hover td {
+  background-color: var(--surface-color);
+}
+
+.reason-pill {
+  display: inline-block;
+  padding: 4px 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 20px;
+  background: var(--surface-color);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.status-badge {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.status-open {
+  background: var(--secondary-color);
+  color: var(--background-color);
+}
+
+.status-under_review {
+  background: var(--primary-color);
+  color: var(--background-color);
+}
+
+/* Report action form */
+.report-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 220px;
+}
+
+.report-form input[type='text'] {
+  width: 100%;
+  padding: 6px 10px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+}
+
+.report-form input[type='submit'] {
+  padding: 4px 12px;
+  border: 1px solid var(--primary-color);
+  border-radius: 8px;
+  background: var(--background-color);
+  color: var(--primary-color);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.report-form input[type='submit']:hover {
+  background: var(--primary-color);
+  color: var(--background-color);
+}
+
+.report-form input[value='Remove listing'] {
+  border-color: var(--secondary-color);
+  color: var(--secondary-color);
+}
+
+.report-form input[value='Remove listing']:hover {
+  background: var(--secondary-color);
+  color: var(--background-color);
+}
+
+.admin-message {
+  padding: 12px 16px;
+  border: 1px solid var(--primary-color);
+  border-radius: 10px;
+  background: var(--surface-color);
+  color: var(--primary-color);
+  font-weight: 600;
+}
+
+/* Admin link in the top bar, same look as the other nav links */
+.nav-account > a:not(.nav-button) {
+  color: var(--primary-color);
+  font-size: 17px;
+  text-decoration: none;
+}
+
+.nav-account > a:not(.nav-button):hover {
+  color: var(--secondary-color);
 }
