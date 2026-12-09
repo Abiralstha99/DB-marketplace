@@ -136,7 +136,7 @@ function showBuyCards($db, $uid) {
         }
 
         // the bottom of a buying card names the seller
-        showDealCard($row, $row['asking_price'], $badge, $cardClass, $statusText, "Seller: $seller");
+        showDealCard($row, $row['asking_price'], $badge, $cardClass, $statusText, "Seller: $seller", $listingStatus);
     }
 
     print "</section>\n";
@@ -230,7 +230,7 @@ function showSellCards($db, $uid, $waiting) {
             $bottom = "";
         }
 
-        showDealCard($row, $row['price'], $badge, $cardClass, $statusText, $bottom);
+        showDealCard($row, $row['price'], $badge, $cardClass, $statusText, $bottom, $status);
     }
 
     print "</section>\n";
@@ -240,11 +240,22 @@ function showSellCards($db, $uid, $waiting) {
 // prints one card, both tabs use it so the html is only written once
 // $row has listing_id, title, item_condition and image_url
 // $bottom is the last line: "edit" for the Edit and Delete buttons, any other text is printed, "" is nothing
-function showDealCard($row, $price, $badge, $cardClass, $statusText, $bottom) {
+// $listingStatus is the listing's status (active, sold, deleted or removed)
+function showDealCard($row, $price, $badge, $cardClass, $statusText, $bottom, $listingStatus) {
 
     $id        = $row['listing_id'];
     $title     = htmlspecialchars($row['title']);   // so html in a title shows as text
     $condition = str_replace("_", " ", $row['item_condition']);   // like_new -> like new
+
+    // the title links to Abiral's detail page (index.php?id=...)
+    // that page only shows listings that are still for sale,
+    // so a sold, deleted or removed listing gets a plain title instead of a link that says "Listing not found"
+    if ($listingStatus == "active") {
+        $heading = "<a href='index.php?id=$id'>$title</a>";
+    }
+    else {
+        $heading = $title;
+    }
 
     // image_url is NULL when the seller didn't upload a photo
     if ($row['image_url'] == NULL) {
@@ -260,9 +271,9 @@ function showDealCard($row, $price, $badge, $cardClass, $statusText, $bottom) {
         <span class="listing-condition"><?php print $condition; ?></span>
         <span class="deal-badge"><?php print $badge; ?></span>
     </p>
-    <!-- the title links to Abiral's listing page -->
+    <!-- the title, a link while the listing is for sale (see $heading above) -->
     <h3 class="listing-card-heading">
-        <a href="listing.php?id=<?php print $id; ?>"><?php print $title; ?></a>
+        <?php print $heading; ?>
         <span class="listing-price">$<?php print $price; ?></span>
     </h3>
     <p class="listing-meta"><?php print $statusText; ?></p>
