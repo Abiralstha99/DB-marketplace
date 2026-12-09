@@ -16,12 +16,24 @@ if(isset($_GET['op']) && $_GET['op'] == 'report'){
     exit();
 }
 
+// a warn / suspend / ban button was clicked, same idea
+if(isset($_GET['op']) && $_GET['op'] == 'user'){
+    handleUserAction($db);
+    header("Location: admin.php?msg=user");
+    exit();
+}
+
 include("views/partials/header.php");
 print "<main class='container py-4'>\n";
 print "<h1>Admin</h1>\n";
 
 if(isset($_GET['msg'])){
-    print "<p class='admin-message'>Report updated.</p>\n";
+    if($_GET['msg'] == 'user'){
+        print "<p class='admin-message'>User updated.</p>\n";
+    }
+    else{
+        print "<p class='admin-message'>Report updated.</p>\n";
+    }
 }
 
 showStats($db);

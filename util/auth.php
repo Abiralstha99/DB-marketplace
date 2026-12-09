@@ -6,6 +6,8 @@
 session_start();
 
 
+// Author: Raiyat Haque
+// Updated by: Nick Pinto (styled the form, refills the email after a failed login)
 // shows login form
 // action is performed in login.php
 // $email refills the email box after a failed login
@@ -36,6 +38,7 @@ function showLoginForm($email = "") {
 }
 
 
+// Author: Raiyat Haque
 // checks the email and password
 // returns "" if login worked and saves the user in $_SESSION
 // returns an error message if it did not
@@ -81,6 +84,7 @@ function loginUser($db, $email, $password) {
 }
 
 
+// Author: Raiyat Haque
 // logs the user out
 function logoutUser() {
     session_unset();
@@ -88,6 +92,7 @@ function logoutUser() {
 }
 
 
+// Author: Raiyat Haque
 // put this at the top of a page that needs a logged in user
 // sends the user to the login page if not logged in
 function requireLogin() {
@@ -97,6 +102,7 @@ function requireLogin() {
     }
 }
 
+// Author: Raiyat Haque
 // put this at the top of an admin page
 // sends non-admins back to the home page
 function requireAdmin(){

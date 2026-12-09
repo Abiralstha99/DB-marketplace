@@ -2,6 +2,7 @@
 // Authors: Abiral Shrestha, Raiyat Haque, Nick Pinto
 // nav bar at the top of every page
 // Raiyat Haque: added session and the Log In / Log Out link
+// Raiyat Haque: added the Admin link, only shown to admins
 include_once(__DIR__ . "/../../util/auth.php");
 ?>
 <!DOCTYPE html>
