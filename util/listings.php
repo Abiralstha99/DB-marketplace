@@ -179,8 +179,9 @@ function softDeleteOwnedListing($db, $listingId, $sellerId): bool {
 }
 
 // This functions finds an active listing by ID
+// Nick: seller_id lets the page hide the Make an offer form on your own listing
 function getListingsById($db, $listingId): array|false {
-    $sql = $db->prepare("SELECT l.listing_id, l.title, l.description, l.price, l.item_condition,
+    $sql = $db->prepare("SELECT l.listing_id, l.seller_id, l.title, l.description, l.price, l.item_condition,
             l.pickup_location, l.created_at, u.first_name, u.last_name, u.class_year,
             c.name AS category_name, li.file_path
         FROM listings l

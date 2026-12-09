@@ -4,6 +4,7 @@
 // buying  = listings i made offers on (?view=buy)
 // selling = listings i'm selling (?view=sell)
 // offers that need my answer are listed above the cards, with Accept, Reject and Counter
+// the Make an offer form on a listing's page (views/users/listing_detail.php) posts here too
 
 include_once("database/db_connect.php");
 include_once("util/auth.php");     // starts the session, has requireLogin()
@@ -37,12 +38,16 @@ else {
 
 // $op is the answer to an offer, same as $op in viewTitans.php
 // the forms post to deals.php?op=accept (or reject, counter) with the offer_id hidden in the form
+// a new offer posts to deals.php?op=offer with the listing_id instead, since there's no offer yet
 $op = "view";
-if (isset($_GET['op']) && isset($_POST['offer_id'])) {
+if (isset($_GET['op']) && (isset($_POST['offer_id']) || isset($_POST['listing_id']))) {
     $op = $_GET['op'];
 }
 
 switch ($op) {
+    case "offer":
+        $_SESSION['deal_message'] = makeOffer($db, $uid, $_POST['listing_id'], $_POST['amount'], $_POST['note']);
+        break;
     case "accept":
         $_SESSION['deal_message'] = acceptOffer($db, $uid, $_POST['offer_id']);
         break;
@@ -136,7 +141,7 @@ function showBuyCards($db, $uid) {
         }
 
         // the bottom of a buying card names the seller
-        showDealCard($row, $row['asking_price'], $badge, $cardClass, $statusText, "Seller: $seller");
+        showDealCard($row, $row['asking_price'], $badge, $cardClass, $statusText, "Seller: $seller", $listingStatus);
     }
 
     print "</section>\n";
@@ -230,7 +235,7 @@ function showSellCards($db, $uid, $waiting) {
             $bottom = "";
         }
 
-        showDealCard($row, $row['price'], $badge, $cardClass, $statusText, $bottom);
+        showDealCard($row, $row['price'], $badge, $cardClass, $statusText, $bottom, $status);
     }
 
     print "</section>\n";
@@ -240,11 +245,22 @@ function showSellCards($db, $uid, $waiting) {
 // prints one card, both tabs use it so the html is only written once
 // $row has listing_id, title, item_condition and image_url
 // $bottom is the last line: "edit" for the Edit and Delete buttons, any other text is printed, "" is nothing
-function showDealCard($row, $price, $badge, $cardClass, $statusText, $bottom) {
+// $listingStatus is the listing's status (active, sold, deleted or removed)
+function showDealCard($row, $price, $badge, $cardClass, $statusText, $bottom, $listingStatus) {
 
     $id        = $row['listing_id'];
     $title     = htmlspecialchars($row['title']);   // so html in a title shows as text
     $condition = str_replace("_", " ", $row['item_condition']);   // like_new -> like new
+
+    // the title links to Abiral's detail page (index.php?id=...)
+    // that page only shows listings that are still for sale,
+    // so a sold, deleted or removed listing gets a plain title instead of a link that says "Listing not found"
+    if ($listingStatus == "active") {
+        $heading = "<a href='index.php?id=$id'>$title</a>";
+    }
+    else {
+        $heading = $title;
+    }
 
     // image_url is NULL when the seller didn't upload a photo
     if ($row['image_url'] == NULL) {
@@ -260,9 +276,9 @@ function showDealCard($row, $price, $badge, $cardClass, $statusText, $bottom) {
         <span class="listing-condition"><?php print $condition; ?></span>
         <span class="deal-badge"><?php print $badge; ?></span>
     </p>
-    <!-- the title links to Abiral's listing page -->
+    <!-- the title, a link while the listing is for sale (see $heading above) -->
     <h3 class="listing-card-heading">
-        <a href="listing.php?id=<?php print $id; ?>"><?php print $title; ?></a>
+        <?php print $heading; ?>
         <span class="listing-price">$<?php print $price; ?></span>
     </h3>
     <p class="listing-meta"><?php print $statusText; ?></p>

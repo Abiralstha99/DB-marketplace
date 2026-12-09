@@ -21,7 +21,8 @@ function getOffersIMade($db, $uid) {
               JOIN   users u    ON l.seller_id  = u.user_id
               LEFT JOIN listing_images i ON l.listing_id = i.listing_id
               WHERE  o.buyer_id = ?
-              ORDER BY l.status, o.created_at DESC";   // 'active' listings first, then newest offer first
+              ORDER BY l.status, o.created_at DESC, o.offer_id DESC";   // 'active' listings first, then newest offer first
+              // offer_id breaks a tie when an offer and its counter are made in the same second (the counter has the bigger id)
 
     // ? gets filled in with $uid
     $sql = $db->prepare($query);
@@ -276,5 +277,69 @@ function counterOffer($db, $uid, $offerId, $amount, $note) {
     $title = htmlspecialchars($offer['title']);
     // number_format shows 33 as 33.00, the same way the database stores money
     return "$title: you countered with $" . number_format($amount, 2) . ".";
+}
+
+
+// make a new offer on a listing, from the Make an offer form on the listing's page
+// i'm the buyer, and made_by_id is me too since i'm the one making it
+// parent_offer_id is NULL because this is the first offer, not a counter
+// $listingId, $amount and $note come from the offer form ($_POST)
+// returns a message for the page
+function makeOffer($db, $uid, $listingId, $amount, $note) {
+
+    // get the listing, but only if it is still for sale
+    $query = "SELECT listing_id, seller_id, title, price
+              FROM   listings
+              WHERE  listing_id = ? AND status = 'active'";
+    $sql = $db->prepare($query);
+    $sql->execute([$listingId]);
+    $listing = $sql->fetch();   // FALSE if no row matched
+
+    if ($listing == FALSE) {
+        return "That item isn't for sale anymore.";
+    }
+
+    // the page hides the form on my own listing, but check here too in case someone sends the form anyway
+    if ($listing['seller_id'] == $uid) {
+        return "You can't make an offer on your own listing.";
+    }
+
+    // same amount checks as counterOffer: a number above 0, and not more than the asking price
+    if (!is_numeric($amount) || $amount <= 0) {
+        return "Enter an offer above $0.";
+    }
+
+    if ($amount > $listing['price']) {
+        return "An offer can't be more than the asking price of $" . $listing['price'] . ".";
+    }
+
+    $title = htmlspecialchars($listing['title']);
+
+    // only one open offer per buyer on a listing
+    // a pending row here is either my offer waiting for the seller, or the seller's counter waiting for me
+    // either way the answer happens on My Deals, so don't start a second offer
+    $query = "SELECT offer_id
+              FROM   offers
+              WHERE  listing_id = ? AND buyer_id = ? AND status = 'pending'";
+    $sql = $db->prepare($query);
+    $sql->execute([$listingId, $uid]);
+
+    if ($sql->fetch() != FALSE) {
+        return "You already have an open offer on $title. It's below on your Buying tab.";
+    }
+
+    // an empty note is saved as NULL, same as counterOffer
+    $note = trim($note);
+    if ($note == "") {
+        $note = NULL;
+    }
+
+    // add the offer, it waits for the seller to answer
+    $query = "INSERT INTO offers(listing_id, buyer_id, made_by_id, parent_offer_id, amount, note, status,    created_at)
+                          VALUES(?,          ?,        ?,          NULL,            ?,      ?,    'pending', NOW())";
+    $sql = $db->prepare($query);
+    $sql->execute([$listingId, $uid, $uid, $amount, $note]);
+
+    return "$title: you offered $" . number_format($amount, 2) . ". It's waiting for the seller.";
 }
 ?>
