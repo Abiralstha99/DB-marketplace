@@ -5,39 +5,41 @@
 require_once __DIR__ . '/util/auth.php';
 requireLogin();
 
-$action = $_GET['action'] ?? 'dashboard';
-$routes = [
-    'dashboard' => __DIR__ . '/views/users/dashboard.php',
-    'addListing' => __DIR__ . '/views/users/listings.php',
-    'editListing' => __DIR__ . '/views/users/listings.php',
-    'deleteListing' => null,
-];
-
-if (!is_string($action) || !array_key_exists($action, $routes)) {
+// an item ID opens its detail page, otherwise the dashboard is the default
+$action = isset($_GET['id']) ? 'listingDetail' : ($_GET['action'] ?? 'dashboard');
+if (!is_string($action)) {
     http_response_code(404);
     exit('Page not found.');
 }
 
 $isPost = $_SERVER['REQUEST_METHOD'] === 'POST';
+
 if ($action === 'deleteListing' && !$isPost) {
     header('Allow: POST');
     http_response_code(405);
     exit('Method not allowed.');
 }
 
-require_once __DIR__ . '/database/db_connect.php';
 require_once __DIR__ . '/util/listings.php';
-define('MARKETPLACE_ROUTED', true);
 
 $sellerId = $_SESSION['uid'];
-if ($action === 'editListing' || $action === 'deleteListing') {
-    $input = $action === 'editListing' ? $_GET : $_POST;
-    $listingId = filter_var($input['listing_id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+if ($action === 'editListing' || $action === 'deleteListing' || $action === 'listingDetail') {
+    // delete gets the listing ID from the form, and edit and details get it from the URL
+    $input = $action === 'deleteListing' ? $_POST : $_GET;
+    $query = $action === 'listingDetail' ? 'id' : 'listing_id';
+    $listingId = filter_var($input[$query] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
     if ($listingId === false) {
         http_response_code(404);
         exit('Listing not found.');
     }
 }
+
+require __DIR__ . '/database/db_connect.php';
+
+// Allow access to view files only through the main router file.
+define('MARKETPLACE_ROUTED', true);
+
+require __DIR__ . '/views/partials/header.php';
 
 switch ($action) {
     case 'dashboard':
@@ -46,8 +48,10 @@ switch ($action) {
         $category = is_string($_GET['category'] ?? null) ? trim($_GET['category']) : '';
         $categories = getListingCategories($db);
         $listings = getDashboardListings($db, $search, $category);
+        // show the posted message once, then clear it so it goes away on refresh
         $listingSuccess = $_SESSION['listing_success'] ?? null;
         unset($_SESSION['listing_success']);
+        require __DIR__ . '/views/users/dashboard.php';
         break;
 
     case 'addListing':
@@ -67,7 +71,8 @@ switch ($action) {
             }
         }
         $categories = getListingCategories($db);
-        $formOptions = [];
+        require __DIR__ . '/views/users/listings.php';
+        createListingForm($categories, $data, $errors);
         break;
 
     case 'editListing':
@@ -93,10 +98,12 @@ switch ($action) {
             }
         }
         $categories = getListingCategories($db);
-        $formOptions = ["index.php?action=editListing&listing_id=$listingId", 'Edit Listing', 'Save changes'];
+        require __DIR__ . '/views/users/listings.php';
+        createListingForm($categories, $data, $errors, "index.php?action=editListing&listing_id=$listingId", 'Edit Listing', 'Save changes');
         break;
 
     case 'deleteListing':
+        // soft delete marks the listing as deleted and keeps the row in the database
         if (!softDeleteOwnedListing($db, $listingId, $sellerId)) {
             http_response_code(404);
             exit('Listing not found.');
@@ -104,11 +111,20 @@ switch ($action) {
         $_SESSION['listing_management_success'] = 'Your listing has been deleted.';
         header('Location: deals.php?view=sell', true, 303);   // Nick: back to the sell tab on My Deals
         exit;
+
+    case 'listingDetail':
+        // the detail page only shows active listings
+        $listing = getListingsById($db, $listingId);
+        if ($listing === false) {
+            http_response_code(404);
+            exit('Listing not found.');
+        }
+        require __DIR__ . '/views/users/listing_detail.php';
+        break;
+
+    default:
+        http_response_code(404);
+        exit('Page not found.');
 }
 
-require __DIR__ . '/views/partials/header.php';
-require $routes[$action];
-if (isset($formOptions)) {
-    createListingForm($categories, $data, $errors, ...$formOptions);
-}
 require __DIR__ . '/views/partials/footer.php';

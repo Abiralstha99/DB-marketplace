@@ -2,7 +2,7 @@
 // Authors: Abiral Shrestha, Nick Pinto
 // listing functions: check, create, edit and delete a listing
 
-// Check the listing form and return any errors.
+// Check the listing fields and optional photo, then return any errors.
 function validateListing($db, $data, $photo = null) {
     $errors = [];
     foreach (['title' => 150, 'description' => 1000] as $field => $limit) {
@@ -39,6 +39,7 @@ function validateListing($db, $data, $photo = null) {
         $errors[] = 'Pickup location must be at most 100 characters.';
     }
 
+    // A listing can be posted without a photo.
     if ($photo === null || $photo['error'] === UPLOAD_ERR_NO_FILE) {
         return $errors;
     }
@@ -54,7 +55,7 @@ function validateListing($db, $data, $photo = null) {
     return $errors;
 }
 
-// Save a validated listing and its optional photo. Return any upload error to the form.
+// Save a new listing and its photo details if a photo was uploaded.
 function createListing($db, $data, $sellerId, $photo = null): array {
     $image = null;
     if ($photo !== null && $photo['error'] !== UPLOAD_ERR_NO_FILE) {
@@ -74,6 +75,7 @@ function createListing($db, $data, $sellerId, $photo = null): array {
     $condition = $data['item_condition'];
     $pickup = $data['pickup_location'] ?? null;
 
+    // Save the listing and photo details together so both are saved or neither is.
     $commitStarted = false;
     try {
         $db->beginTransaction();
@@ -107,6 +109,7 @@ function createListing($db, $data, $sellerId, $photo = null): array {
         try {
             $rolledBack = $db->inTransaction() ? $db->rollBack(): !$commitStarted;
 
+            // Remove the Cloudinary photo if the database changes were rolled back.
             if ($image !== null && $rolledBack) {
                 if (!deletePhoto($image['public_id'])) {
                     error_log('Image cleanup failed.');
@@ -120,14 +123,14 @@ function createListing($db, $data, $sellerId, $photo = null): array {
     return [];
 }
 
-// Get the categories in alphabetical order.
+// This functions gets all category id and names
 function getListingCategories($db) {
     $sql = $db->prepare("SELECT category_id, name FROM categories ORDER BY name");
     $sql->execute();
     return $sql->fetchAll();
 }
 
-// Load an active or sold listing that belongs to the seller.
+// This functions finds the seller's active or sold listing by ID.
 function getOwnedListing($db, $listingId, $sellerId): array|false {
     $sql = $db->prepare("SELECT listing_id, category_id, title, description, price, item_condition, pickup_location
         FROM listings
@@ -136,7 +139,7 @@ function getOwnedListing($db, $listingId, $sellerId): array|false {
     return $sql->fetch();
 }
 
-// Updates changes to the seller's listing.
+// This functions updates the seller's active or sold listing.
 function updateOwnedListing($db, $listingId, $sellerId, $data): int {
     $categoryId = $data['category_id'];
     $title = trim($data['title']);
@@ -159,25 +162,32 @@ function updateOwnedListing($db, $listingId, $sellerId, $data): int {
           AND status IN ('active', 'sold')
     ");
 
-    $sql->execute([
-        $categoryId,
-        $title,
-        $description,
-        $price,
-        $condition,
-        $pickup,
-        $listingId,
-        $sellerId
+    $sql->execute([$categoryId, $title, $description, $price, $condition, $pickup, $listingId,$sellerId
     ]);
-
+    
     return $sql->rowCount();
 }
 
-// Mark the seller's listing as deleted
+// We use soft delete the seller's listing by setting its status to deleted and keeping its database row to prevent changing the table row.
+// This functions soft deletes the listing based on listingID
 function softDeleteOwnedListing($db, $listingId, $sellerId): bool {
     $sql = $db->prepare("UPDATE listings
         SET status = 'deleted', updated_at = CURRENT_TIMESTAMP
         WHERE listing_id = ? AND seller_id = ? AND status IN ('active', 'sold')");
     $sql->execute([$listingId, $sellerId]);
     return $sql->rowCount() === 1;
+}
+
+// This functions finds an active listing by ID
+function getListingsById($db, $listingId): array|false {
+    $sql = $db->prepare("SELECT l.listing_id, l.title, l.description, l.price, l.item_condition,
+            l.pickup_location, l.created_at, u.first_name, u.last_name, u.class_year,
+            c.name AS category_name, li.file_path
+        FROM listings l
+        JOIN users u ON l.seller_id = u.user_id
+        JOIN categories c ON l.category_id = c.category_id
+        LEFT JOIN listing_images li ON l.listing_id = li.listing_id
+        WHERE l.listing_id = ? AND l.status = 'active'");
+    $sql->execute([$listingId]);
+    return $sql->fetch();
 }
