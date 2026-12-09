@@ -62,7 +62,7 @@ templates, static files and database files live in the folders beside them.
 
 ```text
 DB-marketplace/
-├── deals.php                   # My Deals: Buy and Sell tabs for offers and your listings
+├── deals.php                   # My Deals: Buying, Selling and Completed tabs
 ├── index.php                   # Home page and listing pages (?action=...)
 ├── login.php                   # Log in form
 ├── logout.php                  # Log out
