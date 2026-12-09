@@ -1,3 +1,6 @@
+<!-- Author: Abiral Shrestha
+shows the item when looked up by its listing ID -->
+
 <?php
 if (!defined('MARKETPLACE_ROUTED')) {
     http_response_code(403);
@@ -8,6 +11,7 @@ if (!defined('MARKETPLACE_ROUTED')) {
     <div class="container">
         <div class="row g-4 md:g-5">
             <div class="md:col-7">
+                <!-- file_path is null when the seller did not upload a photo -->
                 <div class="detail-image">
                     <?php if ($listing['file_path'] !== null): ?>
                         <img
@@ -19,14 +23,20 @@ if (!defined('MARKETPLACE_ROUTED')) {
                     <?php endif; ?>
                 </div>
             </div>
+
             <div class="md:col-5 text-break">
                 <h1><?= htmlspecialchars($listing['title']) ?></h1>
-                <p><?= nl2br(htmlspecialchars($listing['description'])) ?></p>
+                <p>
+                    <?= nl2br(htmlspecialchars($listing['description'])) ?>
+                </p>
+
+                <!-- show Free when the price is zero -->
                 <h2 class="listing-price">
                     <?= (float) $listing['price'] == 0
                         ? 'Free'
                         : '$' . number_format((float) $listing['price'], 2) ?>
                 </h2>
+
                 <div class="listing-info">
                     <p>
                         <strong>Condition:</strong>

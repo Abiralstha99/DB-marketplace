@@ -1,3 +1,5 @@
+<!-- Author: Abiral Shrestha
+shows recent listings with the search and category links at the top -->
 <?php
 if (!defined('MARKETPLACE_ROUTED')) {
     http_response_code(403);
@@ -8,38 +10,63 @@ if (!defined('MARKETPLACE_ROUTED')) {
     <?php if ($listingSuccess !== null): ?>
         <p role="status"><?= htmlspecialchars($listingSuccess) ?></p>
     <?php endif; ?>
+
     <section class="text-center marketplace-hero">
         <h1 class="display-4 fw-bold">Buy, sell, and trade on campus</h1>
-        <p class="lead">Find great deals from fellow Gettysburg students — no shipping, just a quick meetup.</p>
+        <p class="lead">
+            Find great deals from fellow Gettysburg students — no shipping, just a quick meetup.
+        </p>
     </section>
+
     <form class="marketplace-search container pb-3" action="index.php" method="get" role="search">
-            <?php if ($category !== ''): ?>
-                <input type="hidden" name="category" value="<?= htmlspecialchars($category) ?>">
-            <?php endif; ?>
-            <label class="visually-hidden" for="marketplace-search-input">Search listings</label>
-            <div class="input-group">
-                <span class="marketplace-search-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="m16 16 4 4"></path></svg></span>
-                <input
-                    class="form-control"
-                    id="marketplace-search-input"
-                    name="search_bar"
-                    type="search"
-                    value="<?= htmlspecialchars($search) ?>"
-                    placeholder="Search textbooks, furniture, electronics..."
-                    aria-label="Search listings"
-                >
-                <button class="btn btn-primary" type="submit">Search</button>
-            </div>
-        </form>
-    <nav class="marketplace-categories" aria-label="Browse categories">
+        <!-- keep the selected category when the user searches again -->
+        <?php if ($category !== ''): ?>
+            <input type="hidden" name="category" value="<?= htmlspecialchars($category) ?>">
+        <?php endif; ?>
+        <label class="visually-hidden" for="marketplace-search-input">Search listings</label>
+        <div class="input-group">
+            <span class="marketplace-search-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                    <circle cx="11" cy="11" r="7"></circle>
+                    <path d="m16 16 4 4"></path>
+                </svg>
+            </span>
+            <input
+                class="form-control"
+                id="marketplace-search-input"
+                name="search_bar"
+                type="search"
+                value="<?= htmlspecialchars($search) ?>"
+                placeholder="Search textbooks, furniture, electronics..."
+            >
+            <button class="btn btn-primary" type="submit">Search</button>
+        </div>
+    </form>
+
+    <!-- category links keep the search text, and All Topics clears the category -->
+    <nav class="marketplace-categories">
         <ul class="category-row">
-            <li><a class="category-pill<?= $category === '' ? ' is-active' : '' ?>" href="index.php<?= $search !== '' ? '?search_bar=' . urlencode($search) : '' ?>" <?= $category === '' ? 'aria-current="page"' : '' ?>>All Topics</a></li>
+            <li>
+                <a
+                    class="category-pill<?= $category === '' ? ' is-active' : '' ?>"
+                    href="index.php<?= $search !== '' ? '?search_bar=' . urlencode($search) : '' ?>"
+                    <?= $category === '' ? 'aria-current="page"' : '' ?>
+                >All Topics</a>
+            </li>
             <?php foreach ($categories as $row): ?>
-                <li><a class="category-pill<?= $category === $row['name'] ? ' is-active' : '' ?>" href="index.php?category=<?= urlencode($row['name']) ?><?= $search !== '' ? '&amp;search_bar=' . urlencode($search) : '' ?>" <?= $category === $row['name'] ? 'aria-current="page"' : '' ?>><?= htmlspecialchars((string) $row['name']) ?></a></li>
+                <li>
+                    <a
+                        class="category-pill<?= $category === $row['name'] ? ' is-active' : '' ?>"
+                        href="index.php?category=<?= urlencode($row['name']) ?><?=
+                            $search !== '' ? '&amp;search_bar=' . urlencode($search) : '' ?>"
+                    >
+                    <?= htmlspecialchars((string) $row['name']) ?></a>
+                </li>
             <?php endforeach; ?>
         </ul>
     </nav>
-    <section class="recent-listings" aria-labelledby="recent-listings-title">
+
+    <section class="recent-listings">
         <div>
             <h2 id="recent-listings-title">Recent Listings</h2>
             <p>Fresh from students this week</p>
@@ -47,15 +74,19 @@ if (!defined('MARKETPLACE_ROUTED')) {
         <div class="recent-listings-actions">
             <a href="browse.php">View all</a>
             <a class="recent-listings-post" href="index.php?action=addListing">
-                <span aria-hidden="true">+</span> 
+                <span aria-hidden="true">+</span>
                 Post an Item
             </a>
         </div>
     </section>
+
     <?php if (empty($listings)): ?>
-        <p class="listings-empty"><?= $search !== '' || $category !== '' ? 'No matching listings found.' : 'No listings available yet.' ?></p>
+        <p class="listings-empty">
+            <?= $search !== '' || $category !== '' ? 'No matching listings found.' : 'No listings available yet.' ?>
+        </p>
     <?php else: ?>
         <div class="listings-grid">
+            <!-- Each card opens the item page using the listing ID -->
             <?php foreach ($listings as $row): ?>
                 <?php $listingId = (int) $row['listing_id']; ?>
                 <?php $postedAt = strtotime($row['created_at']); ?>
@@ -67,10 +98,14 @@ if (!defined('MARKETPLACE_ROUTED')) {
                             No photo
                         <?php endif; ?>
                     </div>
-                    <div class="listing-condition"><?= htmlspecialchars(ucwords(str_replace('_', ' ', $row['item_condition']))) ?></div>
+                    <div class="listing-condition">
+                        <?= htmlspecialchars(ucwords(str_replace('_', ' ', $row['item_condition']))) ?>
+                    </div>
                     <div class="listing-card-heading">
                         <h3><?= htmlspecialchars($row['title']) ?></h3>
-                        <span class="listing-price"><?= (float) $row['price'] == 0 ? 'Free' : '$' . number_format((float) $row['price'], 2) ?></span>
+                        <span class="listing-price">
+                            <?= (float) $row['price'] == 0 ? 'Free' : '$' . number_format((float) $row['price'], 2) ?>
+                        </span>
                     </div>
                     <p class="listing-meta">
                         <?php if (!empty($row['pickup_location'])): ?>
@@ -89,4 +124,3 @@ if (!defined('MARKETPLACE_ROUTED')) {
         </div>
     <?php endif; ?>
 </main>
-
