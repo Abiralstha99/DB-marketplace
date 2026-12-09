@@ -161,4 +161,67 @@ function handleReport($db){
         throw $error;
     }
 }
+
+// search box plus a table of users with warn / suspend / ban buttons
+function showUsers($db){
+    $search = "";
+    if(isset($_GET['q'])){
+        $search = $_GET['q'];
+    }
+    $query = "SELECT user_id, first_name, last_name, email, role, account_status
+              FROM users
+              WHERE first_name LIKE ? OR last_name LIKE ? OR email LIKE ?
+              ORDER BY last_name";
+    $like = "%$search%";
+    $res = $db->prepare($query);
+    $res->execute([$like, $like, $like]);
+    $rows = $res->fetchAll();
+
+    $safeSearch = htmlspecialchars($search);
+
+    print "<h2 class='admin-heading'>Manage Users</h2>\n";
+    print "<form class='user-search' method='get' action='admin.php'>\n";
+    print "<input type='text' name='q' value='$safeSearch' placeholder='Search by name or email'>\n";
+    print "<input type='submit' value='Search'>\n";
+    print "</form>\n";
+
+    if(count($rows) == 0){
+        print "<p>No users found.</p>";
+    }
+
+    else{
+        print "<div class='admin-card'>\n";
+        print "<table class='table admin-table'>\n";
+        print "<tr><th>ID</th><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Action</th></tr>\n";
+
+        foreach($rows as $row){
+            $id = $row['user_id'];
+            $name = htmlspecialchars($row['first_name'] . " " . $row['last_name']);
+            $email = htmlspecialchars($row['email']);
+            $role = $row['role'];
+            $status = $row['account_status'];
+
+            print "<tr><td>$id</td><td>$name</td><td>$email</td><td>$role</td>";
+            print "<td><span class='status-badge status-$status'>$status</span></td>";
+            print "<td>\n";
+
+            // no buttons for admins or for users who are already banned
+            if($role == 'admin' || $status == 'banned'){
+                print "-\n";
+            }
+            else{
+                print "<form class='report-form user-form' method='post' action='admin.php?op=user'>\n";
+                print "<input type='hidden' name='user_id' value='$id'>\n";
+                print "<input type='text' name='note' placeholder='Reason' required>\n";
+                print "<input type='submit' name='decision' value='Warn'>\n";
+                print "<input type='submit' name='decision' value='Suspend'>\n";
+                print "<input type='submit' name='decision' value='Ban'>\n";
+                print "</form>\n";
+            }
+            print "</td></tr>\n";
+        }
+        print "</table>\n";
+        print "</div>\n";
+    }
+}
 ?>

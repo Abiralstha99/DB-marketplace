@@ -26,6 +26,7 @@ if(isset($_GET['msg'])){
 
 showStats($db);
 showReports($db);
+showUsers($db);
 print "</main>\n";
 include("views/partials/footer.php");
 ?>

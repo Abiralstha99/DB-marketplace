@@ -996,3 +996,16 @@ h3.listing-card-heading {
 .nav-account > a:not(.nav-button):hover {
   color: var(--secondary-color);
 }
+
+/* Warn / Suspend / Ban buttons, orange like the open badge */
+.user-form input[type='submit'] {
+  border-color: var(--secondary-color);
+  background: var(--secondary-color);
+  color: var(--background-color);
+}
+
+.user-form input[type='submit']:hover {
+  border-color: var(--hover-color);
+  background: var(--hover-color);
+  color: var(--background-color);
+}
