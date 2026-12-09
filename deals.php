@@ -4,6 +4,7 @@
 // buying  = listings i made offers on (?view=buy)
 // selling = listings i'm selling (?view=sell)
 // offers that need my answer are listed above the cards, with Accept, Reject and Counter
+// the Make an offer form on a listing's page (views/users/listing_detail.php) posts here too
 
 include_once("database/db_connect.php");
 include_once("util/auth.php");     // starts the session, has requireLogin()
@@ -37,12 +38,16 @@ else {
 
 // $op is the answer to an offer, same as $op in viewTitans.php
 // the forms post to deals.php?op=accept (or reject, counter) with the offer_id hidden in the form
+// a new offer posts to deals.php?op=offer with the listing_id instead, since there's no offer yet
 $op = "view";
-if (isset($_GET['op']) && isset($_POST['offer_id'])) {
+if (isset($_GET['op']) && (isset($_POST['offer_id']) || isset($_POST['listing_id']))) {
     $op = $_GET['op'];
 }
 
 switch ($op) {
+    case "offer":
+        $_SESSION['deal_message'] = makeOffer($db, $uid, $_POST['listing_id'], $_POST['amount'], $_POST['note']);
+        break;
     case "accept":
         $_SESSION['deal_message'] = acceptOffer($db, $uid, $_POST['offer_id']);
         break;

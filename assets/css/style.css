@@ -673,12 +673,19 @@ h3.listing-card-heading {
   margin-right: 12px;
 }
 
-/* the counter form gets its own line under Accept and Reject */
-.deal-waiting .deal-counter {
+/* the counter form gets its own line under Accept and Reject,
+   and the Make an offer form on a listing's page uses the same row layout */
+.deal-waiting .deal-counter,
+.make-offer {
   display: flex;
   align-items: center;
   gap: 16px;
   margin: 8px 0 0;
+}
+
+/* room between the offer form and the Message seller button under it */
+.make-offer {
+  margin: 0 0 16px;
 }
 
 /* keep the amount box wide enough for its "Amount" placeholder */

@@ -61,6 +61,29 @@ if (!defined('MARKETPLACE_ROUTED')) {
                     </p>
                 </div>
 
+                <!-- Nick: make an offer
+                     the form posts to My Deals, which saves the offer and shows it on the Buying tab
+                     no form on your own listing, or on a free item (an offer has to be above $0) -->
+                <?php
+                if ($listing['seller_id'] == $_SESSION['uid']) {
+                    print "<p>This is your listing. Offers on it are on <a href='deals.php?view=sell'>My Deals</a>.</p>\n";
+                }
+                else if ($listing['price'] == 0) {
+                    print "<p>This item is free, so there's nothing to offer.</p>\n";
+                }
+                else {
+                ?>
+                <!-- same boxes as the counter form on My Deals, so it uses the same deal-counter styles -->
+                <form class="deal-counter make-offer" method="post" action="deals.php?op=offer&view=buy">
+                    <input type="hidden" name="listing_id" value="<?php print $listing['listing_id']; ?>">
+                    <input class="form-control" type="number" name="amount" min="0.01" max="<?php print $listing['price']; ?>" step="0.01" placeholder="Your offer" required>
+                    <input class="form-control" type="text" name="note" maxlength="500" placeholder="Note to the seller (optional)">
+                    <input class="nav-button" type="submit" value="Make an offer">
+                </form>
+                <?php
+                }
+                ?>
+
                 <button class="btn btn-primary" type="button" disabled>
                     Message seller
                 </button>
