@@ -424,6 +424,19 @@ h1, h2, h3, h4, h5, h6,
   color: var(--background-color);
 }
 
+.marketplace-dashboard .pagination {
+  --bs-pagination-color: var(--primary-color);
+  --bs-pagination-bg: var(--background-color);
+  --bs-pagination-border-color: var(--border-color);
+  --bs-pagination-hover-color: var(--primary-color);
+  --bs-pagination-hover-bg: var(--surface-color);
+  --bs-pagination-hover-border-color: var(--border-color);
+  --bs-pagination-active-color: var(--background-color);
+  --bs-pagination-active-bg: var(--primary-color);
+  --bs-pagination-active-border-color: var(--primary-color);
+  --bs-focus-ring-color: var(--primary-color);
+}
+
 .recent-listings {
     display: flex;
     justify-content: space-between;

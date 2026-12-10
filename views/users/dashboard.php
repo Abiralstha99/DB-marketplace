@@ -19,7 +19,7 @@ if (!defined('MARKETPLACE_ROUTED')) {
     </section>
 
     <form class="marketplace-search container pb-3" action="index.php" method="get" role="search">
-        <!-- keep the selected category when the user searches again -->
+        <!-- Keep the selected category and start a new search on page 1. -->
         <?php if ($category !== ''): ?>
             <input type="hidden" name="category" value="<?= htmlspecialchars($category) ?>">
         <?php endif; ?>
@@ -43,7 +43,7 @@ if (!defined('MARKETPLACE_ROUTED')) {
         </div>
     </form>
 
-    <!-- category links keep the search text, and All Topics clears the category -->
+    <!-- Category links keep the search text and start on page 1. All Topics clears the category. -->
     <nav class="marketplace-categories">
         <ul class="category-row">
             <li>
@@ -121,5 +121,27 @@ if (!defined('MARKETPLACE_ROUTED')) {
                 </a>
             <?php endforeach; ?>
         </div>
+        <?php if ($totalPages > 1): ?>
+            <?php
+            // Preserve search and category filters when changing pages.
+            $pageFilters = array_filter($pageFilters, function ($value) {
+                return $value !== '';
+            });
+            ?>
+
+            <nav class="mt-4" aria-label="Listing pages">
+                <ul class="pagination justify-content-center flex-wrap mb-0">
+                    <?php for ($page = 1; $page <= $totalPages; $page++): ?>
+                        <li class="page-item <?= $page === $currentPage ? 'active' : '' ?>">
+                            <a class="page-link"
+                            href="index.php?<?= htmlspecialchars(http_build_query(['page' => $page] + $pageFilters)) ?>"
+                            <?= $page === $currentPage ? 'aria-current="page"' : '' ?>>
+                                <?= $page ?>
+                            </a>
+                        </li>
+                    <?php endfor; ?>
+                </ul>
+            </nav>
+        <?php endif; ?>
     <?php endif; ?>
 </main>
