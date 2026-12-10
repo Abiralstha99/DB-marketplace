@@ -72,7 +72,6 @@ if (!defined('MARKETPLACE_ROUTED')) {
             <p>Fresh from students this week</p>
         </div>
         <div class="recent-listings-actions">
-            <a href="browse.php">View all</a>
             <a class="recent-listings-post" href="index.php?action=addListing">
                 <span aria-hidden="true">+</span>
                 Post an Item
