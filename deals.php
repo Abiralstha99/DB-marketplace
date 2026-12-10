@@ -100,6 +100,7 @@ if ($op != "view") {
 }
 
 
+// Author: Nick Pinto
 // shows the buy tab, one card for each listing i made an offer on
 function showBuyCards($db, $uid) {
 
@@ -178,6 +179,7 @@ function showBuyCards($db, $uid) {
 }
 
 
+// Author: Nick Pinto
 // shows the selling tab, one card for each listing i'm selling
 // $waiting is the offers that need my answer, from getOffersWaitingOnMe, so it isn't queried twice
 function showSellCards($db, $uid, $waiting) {
@@ -248,6 +250,7 @@ function showSellCards($db, $uid, $waiting) {
 }
 
 
+// Author: Nick Pinto
 // shows the completed tab, one card for each sale i was part of, bought or sold
 function showCompletedCards($db, $uid) {
 
@@ -297,6 +300,7 @@ function showCompletedCards($db, $uid) {
 }
 
 
+// Author: Nick Pinto
 // prints one card, both tabs use it so the html is only written once
 // $row has listing_id, title, item_condition and image_url
 // $bottom is the last line: "edit" for the Edit and Delete buttons, any other text is printed, "" is nothing
@@ -358,6 +362,7 @@ function showDealCard($row, $price, $badge, $cardClass, $statusText, $bottom, $l
 }
 
 
+// Author: Nick Pinto
 // shows the offers that need my answer as a table, like showInbox in class
 // each row has Accept, Reject and Counter forms that post back to this page with an $op
 // $rows is from getOffersWaitingOnMe: offers on my listings (sell) or sellers' counters to me (buy)

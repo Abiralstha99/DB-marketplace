@@ -13,6 +13,7 @@ Configuration::instance($_ENV['CLOUDINARY_URL']);
 
 use Cloudinary\Api\Upload\UploadApi;
 
+// Author: Abiral Shrestha
 // Uploads an image to cloudinary
 function uploadImage($filePath) {
     // Upload to Cloudinary
@@ -24,6 +25,7 @@ function uploadImage($filePath) {
     ];
 }
 
+// Author: Abiral Shrestha
 // Deletes an image from Cloudinary.
 function deletePhoto($publicId) {
     $result = (new UploadApi())->destroy($publicId);

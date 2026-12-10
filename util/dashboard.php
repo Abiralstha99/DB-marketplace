@@ -2,6 +2,7 @@
 Retrieves active items listings for the dashboard -->
 
 <?php
+// Author: Abiral Shrestha
 // The functions fetches all the listings for the dashboard with search and category filter support
 function getDashboardListings($db, $search = '', $category = ''): array {
     $query = "SELECT l.listing_id, l.title, l.price, l.item_condition, l.pickup_location, l.created_at,
