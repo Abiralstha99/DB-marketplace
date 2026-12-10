@@ -4,6 +4,7 @@
 // $db comes from database/db_connect.php
 
 
+// Author: Nick Pinto
 // get all the offers where i'm the buyer
 // counter offers from the seller show up here too since they keep the same buyer_id
 // listing_status is there so the page can tell if the item sold or was deleted after the offer
@@ -32,6 +33,7 @@ function getOffersIMade($db, $uid) {
 }
 
 
+// Author: Nick Pinto
 // the buying tab only needs one card per listing, so this keeps the newest offer for each one
 // $offers is from getOffersIMade, which is newest first within each listing,
 // so the first offer we see for a listing is the latest one
@@ -52,6 +54,7 @@ function keepLatestOfferPerListing($offers) {
 }
 
 
+// Author: Nick Pinto
 // get the listings i'm still selling, for the cards on the selling tab
 // offer_count is how many offers (counters too) each listing has
 // sold listings are on the completed tab instead (getMyCompletedDeals)
@@ -78,6 +81,7 @@ function getMySellingListings($db, $uid) {
 }
 
 
+// Author: Nick Pinto
 // get every sale i was part of, as the buyer or the seller, for the completed tab
 // one row per transaction, newest sale first
 // both names come back (seller_ and buyer_), and the page shows the other person's
@@ -106,6 +110,7 @@ function getMyCompletedDeals($db, $uid) {
 }
 
 
+// Author: Nick Pinto
 // get the pending offers that are waiting for me to answer
 // an offer waits on whoever did NOT make it:
 //   the seller answers the buyer's offers, the buyer answers the seller's counters
@@ -139,6 +144,7 @@ function getOffersWaitingOnMe($db, $uid, $view) {
 }
 
 
+// Author: Nick Pinto
 // get my counters that are still waiting for the buyer, on listings i'm selling
 // the selling tab uses this to say "waiting for the buyer to answer your $55 counter"
 function getMyOpenCounters($db, $uid) {
@@ -156,6 +162,7 @@ function getMyOpenCounters($db, $uid) {
 }
 
 
+// Author: Nick Pinto
 // get one offer, but only if it is pending, on an active listing, and waiting on me
 // returns FALSE otherwise, so someone can't answer an offer by typing a different offer_id
 function getOfferWaitingOnMe($db, $uid, $offerId) {
@@ -173,6 +180,7 @@ function getOfferWaitingOnMe($db, $uid, $offerId) {
 }
 
 
+// Author: Nick Pinto
 // accept an offer: the item is sold at the offer amount
 // 1. the offer becomes accepted
 // 2. a transaction row records the sale
@@ -235,6 +243,7 @@ function acceptOffer($db, $uid, $offerId) {
 }
 
 
+// Author: Nick Pinto
 // reject an offer, the listing stays active
 // returns a message for the page
 function rejectOffer($db, $uid, $offerId) {
@@ -255,6 +264,7 @@ function rejectOffer($db, $uid, $offerId) {
 }
 
 
+// Author: Nick Pinto
 // counter an offer with a new amount
 // 1. the old offer becomes countered
 // 2. a new pending offer from me points back to it with parent_offer_id
@@ -306,6 +316,7 @@ function counterOffer($db, $uid, $offerId, $amount, $note) {
 }
 
 
+// Author: Nick Pinto
 // check a new offer before it's saved, from the Make an offer form on the listing's page
 // deals.php calls this first, so a mistake can go back to the listing's page in a red bubble
 // $listingId and $amount come from the offer form ($_POST)
@@ -355,6 +366,7 @@ function checkOffer($db, $uid, $listingId, $amount) {
 }
 
 
+// Author: Nick Pinto
 // make a new offer on a listing, from the Make an offer form on the listing's page
 // i'm the buyer, and made_by_id is me too since i'm the one making it
 // parent_offer_id is NULL because this is the first offer, not a counter

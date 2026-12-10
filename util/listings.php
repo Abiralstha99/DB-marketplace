@@ -2,6 +2,7 @@
 // Authors: Abiral Shrestha, Nick Pinto
 // listing functions: check, create, edit and delete a listing
 
+// Author: Abiral Shrestha
 // Check the listing fields and optional photo, then return any errors.
 function validateListing($db, $data, $photo = null) {
     $errors = [];
@@ -55,6 +56,7 @@ function validateListing($db, $data, $photo = null) {
     return $errors;
 }
 
+// Author: Abiral Shrestha
 // Save a new listing and its photo details if a photo was uploaded.
 function createListing($db, $data, $sellerId, $photo = null): array {
     $image = null;
@@ -123,6 +125,7 @@ function createListing($db, $data, $sellerId, $photo = null): array {
     return [];
 }
 
+// Author: Abiral Shrestha
 // This functions gets all category id and names
 function getListingCategories($db) {
     $sql = $db->prepare("SELECT category_id, name FROM categories ORDER BY name");
@@ -130,6 +133,7 @@ function getListingCategories($db) {
     return $sql->fetchAll();
 }
 
+// Author: Abiral Shrestha
 // This functions finds the seller's active or sold listing by ID.
 function getOwnedListing($db, $listingId, $sellerId): array|false {
     $sql = $db->prepare("SELECT listing_id, category_id, title, description, price, item_condition, pickup_location
@@ -139,6 +143,7 @@ function getOwnedListing($db, $listingId, $sellerId): array|false {
     return $sql->fetch();
 }
 
+// Author: Abiral Shrestha
 // This functions updates the seller's active or sold listing.
 function updateOwnedListing($db, $listingId, $sellerId, $data): int {
     $categoryId = $data['category_id'];
@@ -168,6 +173,7 @@ function updateOwnedListing($db, $listingId, $sellerId, $data): int {
     return $sql->rowCount();
 }
 
+// Author: Abiral Shrestha
 // We use soft delete the seller's listing by setting its status to deleted and keeping its database row to prevent changing the table row.
 // This functions soft deletes the listing based on listingID
 function softDeleteOwnedListing($db, $listingId, $sellerId): bool {
@@ -178,8 +184,9 @@ function softDeleteOwnedListing($db, $listingId, $sellerId): bool {
     return $sql->rowCount() === 1;
 }
 
+// Author: Abiral Shrestha
 // This functions finds an active listing by ID
-// Nick: seller_id lets the page hide the Make an offer form on your own listing
+// Updated by: Nick Pinto (added seller_id so the page can hide the Make an offer form on your own listing)
 function getListingsById($db, $listingId): array|false {
     $sql = $db->prepare("SELECT l.listing_id, l.seller_id, l.title, l.description, l.price, l.item_condition,
             l.pickup_location, l.created_at, u.first_name, u.last_name, u.class_year,
