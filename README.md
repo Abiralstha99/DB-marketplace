@@ -3,19 +3,27 @@
 A marketplace application for students to buy and sell items such as textbooks
 and other course-related goods.
 
-## Planned features
+## Implementation status
 
-- **Students** can create and manage listings, browse and filter items, exchange
-  offers, save favorites, leave reviews, and report content.
-- **Administrators** can review reports, moderate listings and accounts, and
-  view marketplace statistics.
+### Completed
 
-## Stretch goals
+| Implemented by | Completed functionality |
+| --- | --- |
+| Raiyat Haque | Sign-in, sign-out, and role-based access. Admin statistics, user search, and account moderation through warnings, suspensions, and bans. |
+| Abiral Shrestha | Marketplace dashboard with keyword search, category filtering, pagination, and listing details. Create listings with an optional photo, and edit or remove your own listings. |
+| Nick Pinto | My Deals with Buying, Selling, and Completed tabs. Buyers can make offers, and both parties can accept, reject, or counter offers they receive. Seed data and local Docker setup. |
 
-- **Buyer–seller messaging**. Start a private conversation from a listing to
-  ask questions or discuss pickup.
-- **In-app notifications**. Alert users when they receive a message or an offer,
-  or when an offer they made changes status.
+### Partially implemented
+
+- **Reporting and moderation (Raiyat Haque).** Admins can review and dismiss
+  seeded reports or remove a listing linked to a report. Student submission
+  of reports about listings or users is planned. 
+
+### Planned features without a working user flow
+
+- **Buyer–seller messaging.** Private conversations from a listing. The listing
+  currently shows a disabled “Message seller” button.
+- **In-app notifications.** Alerts for new messages, offers, and offer updates.
 
 ## Project structure
 
@@ -144,12 +152,14 @@ docker compose exec -T db sh -c 'MYSQL_PWD="$MYSQL_PASSWORD" mysql -u "$MYSQL_US
 
 ### Professor demo
 
-Use the passwords set for these accounts, shared separately.
+Use the group database `f26_anrt` (F26_ANRT) in phpMyAdmin. To run the app
+locally against this database, follow the [Gettysburg SSH tunnel setup](#option-b--gettysburg-ssh-tunnel)
+and open the [main landing page](http://localhost:8000/) after starting PHP.
 
-| Role | Email |
-| --- | --- |
-| Admin | `admin@gettysburg.edu` |
-| Student | `alex@gettysburg.edu` |
+| Role | Login email | Password |
+| --- | --- | --- |
+| Admin | `admin@gettysburg.edu` | Shared separately |
+| Student | `alex@gettysburg.edu` | Shared separately |
 
 ### Fresh Docker database
 
