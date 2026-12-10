@@ -306,15 +306,14 @@ function counterOffer($db, $uid, $offerId, $amount, $note) {
 }
 
 
-// make a new offer on a listing, from the Make an offer form on the listing's page
-// i'm the buyer, and made_by_id is me too since i'm the one making it
-// parent_offer_id is NULL because this is the first offer, not a counter
-// $listingId, $amount and $note come from the offer form ($_POST)
-// returns a message for the page
-function makeOffer($db, $uid, $listingId, $amount, $note) {
+// check a new offer before it's saved, from the Make an offer form on the listing's page
+// deals.php calls this first, so a mistake can go back to the listing's page in a red bubble
+// $listingId and $amount come from the offer form ($_POST)
+// returns "" if the offer is OK, or a message that says what's wrong
+function checkOffer($db, $uid, $listingId, $amount) {
 
     // get the listing, but only if it is still for sale
-    $query = "SELECT listing_id, seller_id, title, price
+    $query = "SELECT listing_id, seller_id, price
               FROM   listings
               WHERE  listing_id = ? AND status = 'active'";
     $sql = $db->prepare($query);
@@ -339,8 +338,6 @@ function makeOffer($db, $uid, $listingId, $amount, $note) {
         return "An offer can't be more than the asking price of $" . $listing['price'] . ".";
     }
 
-    $title = htmlspecialchars($listing['title']);
-
     // only one open offer per buyer on a listing
     // a pending row here is either my offer waiting for the seller, or the seller's counter waiting for me
     // either way the answer happens on My Deals, so don't start a second offer
@@ -351,8 +348,33 @@ function makeOffer($db, $uid, $listingId, $amount, $note) {
     $sql->execute([$listingId, $uid]);
 
     if ($sql->fetch() != FALSE) {
-        return "You already have an open offer on $title. It's below on your Buying tab.";
+        return "You already have an open offer on this item. It's on your Buying tab in My Deals.";
     }
+
+    return "";
+}
+
+
+// make a new offer on a listing, from the Make an offer form on the listing's page
+// i'm the buyer, and made_by_id is me too since i'm the one making it
+// parent_offer_id is NULL because this is the first offer, not a counter
+// $listingId, $amount and $note come from the offer form ($_POST)
+// returns a message for the page
+function makeOffer($db, $uid, $listingId, $amount, $note) {
+
+    // deals.php already called checkOffer, but check again so an offer is never saved without the checks
+    $error = checkOffer($db, $uid, $listingId, $amount);
+    if ($error != "") {
+        return $error;
+    }
+
+    // the listing's title, for the message
+    $query = "SELECT title
+              FROM   listings
+              WHERE  listing_id = ?";
+    $sql = $db->prepare($query);
+    $sql->execute([$listingId]);
+    $title = htmlspecialchars($sql->fetch()['title']);
 
     // an empty note is saved as NULL, same as counterOffer
     $note = trim($note);

@@ -65,6 +65,21 @@ if (!defined('MARKETPLACE_ROUTED')) {
                      the form posts to My Deals, which saves the offer and shows it on the Buying tab
                      no form on your own listing, or on a free item (an offer has to be above $0) -->
                 <?php
+                // if the last offer on this item had a mistake, deals.php sent it back here
+                // the message shows once, in a red bubble under the button, and what was typed goes back in the boxes
+                // it's only shown on the listing the offer was for, then removed from the session
+                $offerError  = "";
+                $typedAmount = "";
+                $typedNote   = "";
+                if (isset($_SESSION['offer_error'])) {
+                    if ($_SESSION['offer_error']['listing_id'] == $listing['listing_id']) {
+                        $offerError  = $_SESSION['offer_error']['message'];
+                        $typedAmount = $_SESSION['offer_error']['amount'];
+                        $typedNote   = $_SESSION['offer_error']['note'];
+                    }
+                    unset($_SESSION['offer_error']);
+                }
+
                 if ($listing['seller_id'] == $_SESSION['uid']) {
                     print "<p>This is your listing. Offers on it are on <a href='deals.php?view=sell'>My Deals</a>.</p>\n";
                 }
@@ -73,12 +88,24 @@ if (!defined('MARKETPLACE_ROUTED')) {
                 }
                 else {
                 ?>
-                <!-- same boxes as the counter form on My Deals, so it uses the same deal-counter styles -->
-                <form class="deal-counter make-offer" method="post" action="deals.php?op=offer&view=buy">
-                    <input type="hidden" name="listing_id" value="<?php print $listing['listing_id']; ?>">
-                    <input class="form-control" type="number" name="amount" min="0.01" max="<?php print $listing['price']; ?>" step="0.01" placeholder="Your offer" required>
-                    <input class="form-control" type="text" name="note" maxlength="500" placeholder="Note to the seller (optional)">
-                    <input class="nav-button" type="submit" value="Make an offer">
+                <!-- same boxes as the counter form on My Deals, so it uses the same deal-counter styles
+                     novalidate: the browser's own "too high" bubble can show up blank (a Mac in dark mode),
+                     so the form always goes to PHP, and checkOffer's message comes back in our own red bubble
+                     the placeholder shows the most you can offer before you type -->
+                <form class="make-offer" method="post" action="deals.php?op=offer&view=buy" novalidate>
+                    <!-- the boxes and the button in one row -->
+                    <div class="deal-counter offer-row">
+                        <input type="hidden" name="listing_id" value="<?php print $listing['listing_id']; ?>">
+                        <input class="form-control" type="number" name="amount" min="0.01" max="<?php print $listing['price']; ?>" step="0.01" placeholder="Up to $<?php print $listing['price']; ?>" value="<?php print htmlspecialchars($typedAmount); ?>" required>
+                        <input class="form-control" type="text" name="note" maxlength="500" placeholder="Note (optional)" value="<?php print htmlspecialchars($typedNote); ?>">
+                        <input class="nav-button" type="submit" value="Make an offer">
+                    </div>
+                    <!-- the bubble goes under the row, lined up on the right so it sits under the button -->
+                    <?php
+                    if ($offerError != "") {
+                        print "<p class='offer-error' role='alert'>" . htmlspecialchars($offerError) . "</p>\n";
+                    }
+                    ?>
                 </form>
                 <?php
                 }
