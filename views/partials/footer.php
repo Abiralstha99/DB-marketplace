@@ -1,4 +1,6 @@
-    <footer class="site-footer">
+<!-- Authors: Abiral Shrestha 
+This file is the footer for the campus marketplace -->
+<footer class="site-footer">
         <div class="site-footer-content">
             <strong>Campus Marketplace</strong>
             <span>— No online payments. Verify items and arrange safe campus meetups.</span>

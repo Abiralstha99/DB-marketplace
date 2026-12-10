@@ -1,5 +1,5 @@
 <!-- Author: Abiral Shrestha
-shows recent listings with the search and category links at the top -->
+This file is the main landing page which shows recent listings with the search and category links at the top -->
 <?php
 if (!defined('MARKETPLACE_ROUTED')) {
     http_response_code(403);

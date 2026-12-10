@@ -1,5 +1,5 @@
-<!-- Author: Abiral Shrestha
-shows the item when looked up by its listing ID -->
+<!-- Author: Abiral Shrestha, Nick Pinto
+The file shows the item when looked up by its listing ID -->
 
 <?php
 if (!defined('MARKETPLACE_ROUTED')) {
