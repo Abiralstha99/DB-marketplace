@@ -675,18 +675,61 @@ h3.listing-card-heading {
 }
 
 /* the counter form gets its own line under Accept and Reject,
-   and the Make an offer form on a listing's page uses the same row layout */
+   and the Make an offer row on a listing's page uses the same row layout */
 .deal-waiting .deal-counter,
-.make-offer {
+.offer-row {
   display: flex;
   align-items: center;
   gap: 16px;
   margin: 8px 0 0;
 }
 
-/* room between the offer form and the Message seller button under it */
+/* the Make an offer form: its row of boxes on top, and the error bubble (if any) under it
+   fit-content makes the form as wide as its row, and flex-end lines the bubble up on the right,
+   so the bubble's right edge is always under the button's right edge
+   the margin leaves room before the Message seller button */
 .make-offer {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  width: fit-content;
+  max-width: 100%;
   margin: 0 0 16px;
+}
+
+/* the row fills the form, so on a phone the note box shrinks instead of the row running off the screen */
+.offer-row {
+  align-self: stretch;
+  margin: 0;
+}
+
+/* a mistake in the offer shows in a red bubble under the button, same reds as the Negotiating badge */
+.offer-error {
+  position: relative;
+  width: max-content;
+  max-width: min(320px, 80vw);
+  margin: 12px 0 0;
+  padding: 10px 14px;
+  background: #fde8e8;
+  color: #c62828;
+  border: 1px solid #c62828;
+  border-radius: 10px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+/* the bubble's arrow: a small turned square on its top edge, pointing up at the button */
+.offer-error::before {
+  content: "";
+  position: absolute;
+  top: -7px;
+  right: 40px;
+  width: 12px;
+  height: 12px;
+  background: #fde8e8;
+  border-top: 1px solid #c62828;
+  border-left: 1px solid #c62828;
+  transform: rotate(45deg);
 }
 
 /* keep the amount box wide enough for its "Amount" placeholder */

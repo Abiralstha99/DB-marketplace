@@ -10,6 +10,7 @@
 include_once("database/db_connect.php");
 include_once("util/auth.php");     // starts the session, has requireLogin()
 include_once("util/offers.php");   // the deal queries
+include_once("util/listings.php"); // getListingsById, to check an item is still for sale
 
 // if nobody is logged in this sends them to login.php
 requireLogin();
@@ -55,7 +56,28 @@ if (isset($_GET['op']) && (isset($_POST['offer_id']) || isset($_POST['listing_id
 
 switch ($op) {
     case "offer":
-        $_SESSION['deal_message'] = makeOffer($db, $uid, $_POST['listing_id'], $_POST['amount'], $_POST['note']);
+        // check the offer first, so a mistake can go back to the listing's page
+        // there it shows in a red bubble under the Make an offer button, with what was typed still in the boxes
+        $listingId = intval($_POST['listing_id']);
+        $error = checkOffer($db, $uid, $listingId, $_POST['amount']);
+
+        if ($error == "") {
+            $_SESSION['deal_message'] = makeOffer($db, $uid, $listingId, $_POST['amount'], $_POST['note']);
+        }
+        else if (getListingsById($db, $listingId) == FALSE) {
+            // the item sold or was taken down after its page loaded, so there's no page to go back to
+            // say so on My Deals instead
+            $_SESSION['deal_message'] = $error;
+        }
+        else {
+            // listing_detail.php shows this once, only on this listing's page
+            $_SESSION['offer_error'] = array("listing_id" => $listingId,
+                                             "message"    => $error,
+                                             "amount"     => $_POST['amount'],
+                                             "note"       => $_POST['note']);
+            header("Location: index.php?id=$listingId");
+            exit();
+        }
         break;
     case "accept":
         $_SESSION['deal_message'] = acceptOffer($db, $uid, $_POST['offer_id']);
@@ -384,10 +406,12 @@ function showWaitingOffers($rows, $view) {
             <input type="hidden" name="offer_id" value="<?php print $offerId; ?>">
             <input class="nav-button nav-button-outline" type="submit" value="Reject">
         </form>
-        <!-- counter: a new amount and an optional note, on its own line -->
-        <form class="deal-counter" method="post" action="deals.php?op=counter&view=<?php print $view; ?>">
+        <!-- counter: a new amount and an optional note, on its own line
+             novalidate: same as the Make an offer form, PHP checks the amount and says what's wrong,
+             since the browser's own bubble can show up blank (a Mac in dark mode) -->
+        <form class="deal-counter" method="post" action="deals.php?op=counter&view=<?php print $view; ?>" novalidate>
             <input type="hidden" name="offer_id" value="<?php print $offerId; ?>">
-            <input class="form-control" type="number" name="amount" min="0.01" max="<?php print $asking; ?>" step="0.01" placeholder="Amount" required>
+            <input class="form-control" type="number" name="amount" min="0.01" max="<?php print $asking; ?>" step="0.01" placeholder="Up to $<?php print $asking; ?>" required>
             <input class="form-control" type="text" name="note" maxlength="500" placeholder="Note (optional)">
             <input class="nav-button nav-button-outline" type="submit" value="Counter">
         </form>
