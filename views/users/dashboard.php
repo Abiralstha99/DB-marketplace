@@ -124,6 +124,7 @@ if (!defined('MARKETPLACE_ROUTED')) {
         <?php if ($totalPages > 1): ?>
             <?php
             // Preserve search and category filters when changing pages.
+            $pageFilters = ['search_bar' => $search, 'category' => $category];
             $pageFilters = array_filter($pageFilters, function ($value) {
                 return $value !== '';
             });
