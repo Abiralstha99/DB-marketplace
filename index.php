@@ -46,8 +46,33 @@ switch ($action) {
         require_once __DIR__ . '/util/dashboard.php';
         $search = is_string($_GET['search_bar'] ?? null) ? trim($_GET['search_bar']) : '';
         $category = is_string($_GET['category'] ?? null) ? trim($_GET['category']) : '';
+
+        // Validate the requested page number.
+        $requestedPage = filter_var($_GET['page'] ?? 1, FILTER_VALIDATE_INT, [
+            'options' => ['min_range' => 1]
+        ]);
+        $requestedPage = $requestedPage ?: 1;
+
+        // Calculate pagination values.
+        // Set the maximum number of listings to display on each page.
+        $pageSize = 12;
+
+        // Count how many listings match the current search and category filters.
+        $totalListings = countDashboardListings($db, $search, $category);
+
+        // Calculate how many pages are needed to display all matching listings.
+        $totalPages = max(1, (int) ceil($totalListings / $pageSize));
+
+        // Make sure the requested page does not exceed the last available page.
+        $currentPage = min($requestedPage, $totalPages);
+
+        // Calculate how many listings to skip before fetching the current page.
+        // For example, page 2 skips the first 12 listings, and page 3 skips the first 24.
+        $offset = ($currentPage - 1) * $pageSize;
+
         $categories = getListingCategories($db);
-        $listings = getDashboardListings($db, $search, $category);
+        $listings = getDashboardListings($db, $search, $category, $offset);
+
         // show the posted message once, then clear it so it goes away on refresh
         $listingSuccess = $_SESSION['listing_success'] ?? null;
         unset($_SESSION['listing_success']);
