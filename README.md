@@ -7,17 +7,17 @@ and other course-related goods.
 
 ### Completed
 
-| Implemented by | Completed functionality |
-| --- | --- |
-| Raiyat Haque | Sign-in, sign-out, and role-based access. Admin statistics, user search, and account moderation through warnings, suspensions, and bans. |
-| Abiral Shrestha | Marketplace dashboard with keyword search, category filtering, pagination, and listing details. Create listings with an optional photo, and edit or remove your own listings. |
-| Nick Pinto | My Deals with Buying, Selling, and Completed tabs. Buyers can make offers, and both parties can accept, reject, or counter offers they receive. Seed data and local Docker setup. |
+| Implemented by  | Completed functionality                                                                                                                                                           |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Raiyat Haque    | Sign-in, sign-out, and role-based access. Admin statistics, user search, and account moderation through warnings, suspensions, and bans.                                          |
+| Abiral Shrestha | Marketplace dashboard with keyword search, category filtering, pagination, and listing details. Create listings with an optional photo, and edit or remove your own listings.     |
+| Nick Pinto      | My Deals with Buying, Selling, and Completed tabs. Buyers can make offers, and both parties can accept, reject, or counter offers they receive. Seed data and local Docker setup. |
 
 ### Partially implemented
 
 - **Reporting and moderation (Raiyat Haque).** Admins can review and dismiss
   seeded reports or remove a listing linked to a report. Student submission
-  of reports about listings or users is planned. 
+  of reports about listings or users is planned.
 
 ### Planned features without a working user flow
 
@@ -156,10 +156,11 @@ Use the group database `f26_anrt` (F26_ANRT) in phpMyAdmin. To run the app
 locally against this database, follow the [Gettysburg SSH tunnel setup](#option-b--gettysburg-ssh-tunnel)
 and open the [main landing page](http://localhost:8000/) after starting PHP.
 
-| Role | Login email | Password |
-| --- | --- | --- |
-| Admin | `admin@gettysburg.edu` | Shared separately |
-| Student | `alex@gettysburg.edu` | Shared separately |
+| Role    | Login email             | Password |
+| ------- | ----------------------- | -------- |
+| Admin   | `admin@gettysburg.edu`  | test     |
+| Student | `alex@gettysburg.edu`   | test     |
+| Student | `morgan@gettysburg.edu` | test     |
 
 ### Fresh Docker database
 
